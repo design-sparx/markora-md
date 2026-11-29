@@ -178,6 +178,21 @@ export function useFileOperations(fileAdapter: FileAdapter) {
     return true;
   }, [saveDocument]);
 
+  /**
+   * Saves one document that need not be the active one, then hands the focus back. Saving works on the
+   * active document, so it is brought forward for the write. Resolves false if it is still unsaved.
+   */
+  const saveDocumentById = useCallback(
+    async (documentId: string): Promise<boolean> => {
+      const previousId = useDocumentStore.getState().activeDocumentId;
+      useDocumentStore.getState().selectDocument(documentId);
+      const saved = await saveDocument(false);
+      if (previousId !== documentId) useDocumentStore.getState().selectDocument(previousId);
+      return saved;
+    },
+    [saveDocument],
+  );
+
   /** Explicit save (menu, shortcut): confirms with a toast. */
   const handleSave = useCallback(() => saveDocument(true), [saveDocument]);
   /** Background save: same write, no toast, so typing is never interrupted. */
@@ -205,6 +220,7 @@ export function useFileOperations(fileAdapter: FileAdapter) {
     handleAutosave,
     handleSaveAs,
     saveAllDirty,
+    saveDocumentById,
     canSaveInPlace,
   };
 }

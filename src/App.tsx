@@ -112,7 +112,7 @@ export default function App() {
   const line = useEditorStatusState((state) => state.line);
   const column = useEditorStatusState((state) => state.column);
 
-  const { fileError, clearFileError, handleOpen, handleSave, handleAutosave, handleSaveAs, saveAllDirty, canSaveInPlace } =
+  const { fileError, clearFileError, handleOpen, handleSave, handleAutosave, handleSaveAs, saveAllDirty, saveDocumentById, canSaveInPlace } =
     useFileOperations(fileAdapter);
   const {
     pendingCloseRequest,
@@ -124,7 +124,7 @@ export default function App() {
     cancelPendingClose,
     confirmPendingClose,
     saveAndClose,
-  } = useCloseConfirmation({ saveAll: saveAllDirty });
+  } = useCloseConfirmation({ saveAll: saveAllDirty, saveDocumentById });
   const { canInstall, install } = useInstallPrompt(isWeb);
   const { exportHtml, exportPdf } = useExport(fileAdapter);
 

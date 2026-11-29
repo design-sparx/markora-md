@@ -1,34 +1,45 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useDocumentStore } from "../../store/document";
 import { useSettingsStore } from "../../features/settings/settings-store";
 import { getWindowAdapter } from "../../platform/window";
 
+type Continuation = () => void | Promise<void>;
+
+/**
+ * What the dialog is asking. Requests that carry a follow-up (replace, others, otherUnsaved) hold it here,
+ * so the one pending request is the whole state of the prompt: nothing is kept in refs beside it.
+ */
 export type PendingCloseRequest =
   | { type: "single"; documentId: string }
   | { type: "all" }
   | { type: "window" }
-  | { type: "replace" }
-  /** Asks before single-document mode closes every document but the active one. */
-  | { type: "others"; count: number }
+  /** Single-document mode: `action` opens or creates the document that replaces the current one. */
+  | { type: "replace"; action: Continuation }
+  /** Asks before single-document mode closes every document but the active one; `onEnabled` turns it on afterwards. */
+  | { type: "others"; count: number; onEnabled: () => void }
+  /**
+   * One of those other documents has unsaved edits. Offers Save as well as Discard; `answer` resolves true once
+   * the document is closed (saved or discarded) and false when the user cancels or saving did not complete.
+   */
+  | { type: "otherUnsaved"; documentId: string; answer: (closed: boolean) => void }
   | null;
 
 interface CloseConfirmationOptions {
   /** Saves every tab with unsaved edits. Resolves false if any is still unsaved afterwards. */
   saveAll: () => Promise<boolean>;
+  /** Saves one document, whichever is active. Resolves false if it is still unsaved afterwards. */
+  saveDocumentById: (documentId: string) => Promise<boolean>;
 }
 
 /**
  * Closing tabs, or the whole window, with unsaved edits asks first (when the setting is on).
  * Components call `requestClose*`; the dialog reads `pendingCloseRequest` and calls
- * `confirmPendingClose` (discard), `saveAndClose` (window and replace) or `cancelPendingClose`.
+ * `confirmPendingClose` (discard), `saveAndClose` (window, replace and other documents) or `cancelPendingClose`.
  */
-export function useCloseConfirmation({ saveAll }: CloseConfirmationOptions) {
+export function useCloseConfirmation({ saveAll, saveDocumentById }: CloseConfirmationOptions) {
   const [pendingCloseRequest, setPendingCloseRequest] = useState<PendingCloseRequest>(null);
   const closeDocument = useDocumentStore((state) => state.closeDocument);
   const closeAllDocuments = useDocumentStore((state) => state.closeAllDocuments);
-  // While closing the other documents one by one, resolves with whether the pending prompt was confirmed.
-  const answerRef = useRef<((confirmed: boolean) => void) | null>(null);
-  const onEnabledRef = useRef<(() => void) | null>(null);
 
   const requestCloseTab = useCallback(
     (documentId: string) => {
@@ -65,9 +76,6 @@ export function useCloseConfirmation({ saveAll }: CloseConfirmationOptions) {
     closeAllDocuments();
   }, [closeAllDocuments]);
 
-  // What to do once the user has answered the "replace" prompt. Held in a ref: it is a callback, not render state.
-  const pendingReplaceRef = useRef<(() => void | Promise<void>) | null>(null);
-
   /**
    * Runs `action` (an open or new that replaces the current document) in single-document mode, after the
    * usual Save / Discard / Cancel prompt if the document has unsaved edits. Cancel drops `action` untouched.
@@ -82,8 +90,7 @@ export function useCloseConfirmation({ saveAll }: CloseConfirmationOptions) {
       isDirty &&
       settings.files.confirmOnUnsavedClose
     ) {
-      pendingReplaceRef.current = action;
-      setPendingCloseRequest({ type: "replace" });
+      setPendingCloseRequest({ type: "replace", action });
       return;
     }
 
@@ -121,12 +128,9 @@ export function useCloseConfirmation({ saveAll }: CloseConfirmationOptions) {
   }, []);
 
   const cancelPendingClose = useCallback(() => {
-    pendingReplaceRef.current = null;
+    if (pendingCloseRequest?.type === "otherUnsaved") pendingCloseRequest.answer(false);
     setPendingCloseRequest(null);
-    onEnabledRef.current = null;
-    answerRef.current?.(false);
-    answerRef.current = null;
-  }, []);
+  }, [pendingCloseRequest]);
 
   /**
    * Closes every document but the active one, asking about each with unsaved edits in turn.
@@ -141,11 +145,10 @@ export function useCloseConfirmation({ saveAll }: CloseConfirmationOptions) {
       if (!target) continue;
 
       if (target.isDirty && confirmOnUnsavedClose) {
-        const confirmed = await new Promise<boolean>((resolve) => {
-          answerRef.current = resolve;
-          setPendingCloseRequest({ type: "single", documentId: id });
+        const closed = await new Promise<boolean>((answer) => {
+          setPendingCloseRequest({ type: "otherUnsaved", documentId: id, answer });
         });
-        if (!confirmed) return false;
+        if (!closed) return false;
       } else {
         closeDocument(id);
       }
@@ -160,8 +163,7 @@ export function useCloseConfirmation({ saveAll }: CloseConfirmationOptions) {
       onEnabled();
       return;
     }
-    onEnabledRef.current = onEnabled;
-    setPendingCloseRequest({ type: "others", count: others });
+    setPendingCloseRequest({ type: "others", count: others, onEnabled });
   }, []);
 
   const confirmPendingClose = useCallback(() => {
@@ -169,48 +171,51 @@ export function useCloseConfirmation({ saveAll }: CloseConfirmationOptions) {
       return;
     }
 
-    if (pendingCloseRequest.type === "replace") {
-      const action = pendingReplaceRef.current;
-      pendingReplaceRef.current = null;
-      setPendingCloseRequest(null);
-      void action?.();
-      return;
-    }
-
-    if (pendingCloseRequest.type === "others") {
-      const onEnabled = onEnabledRef.current;
-      onEnabledRef.current = null;
-      setPendingCloseRequest(null);
-      void closeOtherDocuments().then((done) => {
-        if (done) onEnabled?.();
-      });
-      return;
-    }
-
-    if (pendingCloseRequest.type === "window") {
-      void getWindowAdapter().destroy();
-    } else if (pendingCloseRequest.type === "all") {
-      closeAllDocuments();
-    } else {
-      closeDocument(pendingCloseRequest.documentId);
-    }
-
     setPendingCloseRequest(null);
-    answerRef.current?.(true);
-    answerRef.current = null;
+    switch (pendingCloseRequest.type) {
+      case "replace":
+        void pendingCloseRequest.action();
+        break;
+      case "others": {
+        const { onEnabled } = pendingCloseRequest;
+        void closeOtherDocuments().then((done) => {
+          if (done) onEnabled();
+        });
+        break;
+      }
+      case "otherUnsaved":
+        closeDocument(pendingCloseRequest.documentId);
+        pendingCloseRequest.answer(true);
+        break;
+      case "window":
+        void getWindowAdapter().destroy();
+        break;
+      case "all":
+        closeAllDocuments();
+        break;
+      case "single":
+        closeDocument(pendingCloseRequest.documentId);
+        break;
+    }
   }, [closeAllDocuments, closeDocument, closeOtherDocuments, pendingCloseRequest]);
 
   const saveAndClose = useCallback(async () => {
+    const request = pendingCloseRequest;
     // Drop the dialog first: saving a tab with no file opens a native Save As dialog of its own.
-    const replacing = pendingCloseRequest?.type === "replace";
-    const action = pendingReplaceRef.current;
-    pendingReplaceRef.current = null;
     setPendingCloseRequest(null);
+
+    if (request?.type === "otherUnsaved") {
+      const saved = await saveDocumentById(request.documentId);
+      if (saved) closeDocument(request.documentId);
+      request.answer(saved);
+      return;
+    }
+
     if (!(await saveAll())) return;
 
-    if (replacing) await action?.();
+    if (request?.type === "replace") await request.action();
     else await getWindowAdapter().destroy();
-  }, [pendingCloseRequest, saveAll]);
+  }, [closeDocument, pendingCloseRequest, saveAll, saveDocumentById]);
 
   return {
     pendingCloseRequest,

@@ -169,9 +169,13 @@ vi.mock("./components/editor-page/top-bar", () => ({
     tabs,
     commands,
     showDocumentName,
+    recentFiles = [],
+    onOpenRecent,
   }: {
     tabs?: React.ReactNode;
     showDocumentName?: boolean;
+    recentFiles?: Array<{ projectId: string; documentId: string }>;
+    onOpenRecent?: (projectId: string, documentId: string) => void;
     commands: Array<{ id: string; run: () => void }>;
   }) => {
     const run = (id: string) => () => commands.find((command) => command.id === id)?.run();
@@ -213,6 +217,15 @@ vi.mock("./components/editor-page/top-bar", () => ({
         <button type="button" onClick={run("view.theme.dark")}>
           theme-dark
         </button>
+        {recentFiles.map((entry) => (
+          <button
+            key={`${entry.projectId}/${entry.documentId}`}
+            type="button"
+            onClick={() => onOpenRecent?.(entry.projectId, entry.documentId)}
+          >
+            {`recent ${entry.projectId}/${entry.documentId}`}
+          </button>
+        ))}
         {tabs}
         {/* The name and dot themselves are covered by the top bar's own tests. */}
         {showDocumentName ? <div data-testid="top-bar-document-name-on" /> : null}
@@ -979,7 +992,7 @@ describe("App", () => {
       expect(screen.getByRole("alertdialog", { name: "Close 2 other documents?" })).toBeInTheDocument();
       await user.click(screen.getByRole("button", { name: "Close documents" }));
 
-      expect(screen.getByRole("alertdialog", { name: "Discard unsaved changes?" })).toBeInTheDocument();
+      expect(screen.getByRole("alertdialog", { name: "Save changes before closing?" })).toBeInTheDocument();
       await user.click(screen.getByRole("button", { name: "Discard" }));
       expect(openIds()).toEqual(["document-2", "document-3"]);
       expect(singleMode()).toBe(false);
@@ -989,6 +1002,65 @@ describe("App", () => {
       expect(openIds()).toEqual(["document-2"]);
       expect(singleMode()).toBe(true);
       expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
+    });
+
+    it("offers Save for each unsaved other document and saves only that document before closing it", async () => {
+      const user = userEvent.setup();
+      seedThreeDocuments();
+
+      render(<App />);
+      await user.click(screen.getByRole("button", { name: "toggle-tabs" }));
+      await user.click(screen.getByRole("button", { name: "Close documents" }));
+
+      expect(screen.getByRole("alertdialog", { name: "Save changes before closing?" })).toBeInTheDocument();
+      await user.click(screen.getByRole("button", { name: "Save" }));
+
+      await waitFor(() => expect(openIds()).toEqual(["document-2", "document-3"]));
+      expect(writeFileMock).toHaveBeenCalledTimes(1);
+      expect(writeFileMock).toHaveBeenCalledWith(expect.stringContaining("one.md"), "# One");
+      expect(useDocumentStore.getState().activeDocumentId).toBe("document-2");
+
+      await user.click(await screen.findByRole("button", { name: "Save" }));
+
+      await waitFor(() => expect(singleMode()).toBe(true));
+      expect(writeFileMock).toHaveBeenCalledTimes(2);
+      expect(writeFileMock).not.toHaveBeenCalledWith(expect.stringContaining("dirty.md"), expect.anything());
+      expect(openIds()).toEqual(["document-2"]);
+    });
+
+    it("leaves the mode off and the document open when saving an other document is cancelled", async () => {
+      const user = userEvent.setup();
+      seedThreeDocuments();
+      useDocumentStore.setState({
+        openDocuments: useDocumentStore
+          .getState()
+          .openDocuments.map((document) => (document.id === "document-1" ? { ...document, filePath: null } : document)),
+      });
+      saveMock.mockResolvedValue(null);
+
+      render(<App />);
+      await user.click(screen.getByRole("button", { name: "toggle-tabs" }));
+      await user.click(screen.getByRole("button", { name: "Close documents" }));
+      await user.click(screen.getByRole("button", { name: "Save" }));
+
+      await waitFor(() => expect(saveMock).toHaveBeenCalled());
+      expect(singleMode()).toBe(false);
+      expect(openIds()).toEqual(["document-1", "document-2", "document-3"]);
+      expect(useDocumentStore.getState().activeDocumentId).toBe("document-2");
+    });
+
+    it("snaps the Settings switch back to off when the confirmation is cancelled", async () => {
+      const user = userEvent.setup();
+
+      render(<App />);
+      await user.click(screen.getByRole("button", { name: "open-settings" }));
+      const toggle = screen.getByLabelText("Single-document mode");
+      await user.click(toggle);
+      await user.click(screen.getByRole("button", { name: "Cancel" }));
+
+      expect(singleMode()).toBe(false);
+      expect(screen.getByLabelText("Single-document mode")).not.toBeChecked();
+      expect(openIds()).toEqual(["document-1", "document-2"]);
     });
 
     it("leaves the mode off and the remaining documents open when an unsaved prompt is cancelled", async () => {

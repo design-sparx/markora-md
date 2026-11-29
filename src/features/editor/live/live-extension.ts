@@ -3,6 +3,7 @@ import type { Extension } from "@codemirror/state";
 import { type DecorationSet, EditorView, ViewPlugin, type ViewUpdate } from "@codemirror/view";
 import { buildLiveDecorations, type LiveHandlers, liveHandlers } from "./live-decorations";
 import { LIVE_HREF } from "./inline-handlers";
+import { tableExtension } from "./table-extension";
 
 export interface LiveOptions {
   handlers?: LiveHandlers;
@@ -39,7 +40,7 @@ export function liveExtension({ handlers = liveHandlers, onOpenLink }: LiveOptio
     },
     { decorations: (instance) => instance.decorations },
   );
-  return [plugin, linkClicks(onOpenLink), liveTheme];
+  return [plugin, tableExtension(), linkClicks(onOpenLink), liveTheme];
 }
 
 /** The destination of the rendered link under a Ctrl/Cmd press, if any. */

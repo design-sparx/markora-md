@@ -168,8 +168,10 @@ vi.mock("./components/editor-page/top-bar", () => ({
   TopBar: ({
     tabs,
     commands,
+    showDocumentName,
   }: {
     tabs?: React.ReactNode;
+    showDocumentName?: boolean;
     commands: Array<{ id: string; run: () => void }>;
   }) => {
     const run = (id: string) => () => commands.find((command) => command.id === id)?.run();
@@ -206,6 +208,8 @@ vi.mock("./components/editor-page/top-bar", () => ({
           theme-dark
         </button>
         {tabs}
+        {/* The name and dot themselves are covered by the top bar's own tests. */}
+        {showDocumentName ? <div data-testid="top-bar-document-name-on" /> : null}
         <div>Top Bar</div>
       </div>
     );
@@ -750,6 +754,19 @@ describe("App", () => {
     await user.click(screen.getByRole("button", { name: "toggle-tabs" }));
 
     expect(screen.getByText("2 tabs")).toBeInTheDocument();
+  });
+
+  it("asks the top bar to carry the file name and unsaved dot only in single-document mode", async () => {
+    const user = userEvent.setup();
+
+    render(<App />);
+    expect(screen.queryByTestId("top-bar-document-name-on")).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "toggle-tabs" }));
+    expect(screen.getByTestId("top-bar-document-name-on")).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "toggle-tabs" }));
+    expect(screen.queryByTestId("top-bar-document-name-on")).not.toBeInTheDocument();
   });
 
   it("turns single-document mode on from the Settings switch too", async () => {

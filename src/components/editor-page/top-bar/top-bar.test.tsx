@@ -63,6 +63,18 @@ async function choose(user: ReturnType<typeof userEvent.setup>, item: HTMLElemen
   await user.keyboard("{Enter}");
 }
 
+const desktopWindow = {
+  hasCustomTitleBar: true,
+  minimize: vi.fn(async () => {}),
+  toggleMaximize: vi.fn(async () => {}),
+  close: vi.fn(async () => {}),
+  onCloseRequested: vi.fn(async () => () => {}),
+  destroy: vi.fn(async () => {}),
+  isMaximized: vi.fn(async () => false),
+  showSnapLayouts: vi.fn(async () => {}),
+  onResized: vi.fn(async () => () => {}),
+};
+
 describe("TopBar", () => {
   beforeEach(() => {
     // Most controls only work while a document is open.
@@ -88,17 +100,6 @@ describe("TopBar", () => {
   });
 
   describe("title bar (desktop window has no OS decorations)", () => {
-    const desktopWindow = {
-      hasCustomTitleBar: true,
-      minimize: vi.fn(async () => {}),
-      toggleMaximize: vi.fn(async () => {}),
-      close: vi.fn(async () => {}),
-      onCloseRequested: vi.fn(async () => () => {}),
-      destroy: vi.fn(async () => {}),
-      isMaximized: vi.fn(async () => false),
-      showSnapLayouts: vi.fn(async () => {}),
-      onResized: vi.fn(async () => () => {}),
-    };
 
     it("makes the empty space a drag area showing the open document, with window controls", () => {
       useDocumentStore.setState({ activeDocumentId: "doc-1", filePath: "C:\\notes\\plan.md" });
@@ -115,6 +116,62 @@ describe("TopBar", () => {
 
       expect(screen.queryByTestId("top-bar-drag-region")).not.toBeInTheDocument();
       expect(screen.queryByRole("button", { name: "Close" })).not.toBeInTheDocument();
+    });
+  });
+
+  describe("single-document mode", () => {
+    beforeEach(() => {
+      useDocumentStore.setState({ activeDocumentId: "doc-1", filePath: "C:\\notes\\plan.md", isDirty: false });
+    });
+
+    it("shows the document name on the web, where there is no title bar", () => {
+      renderBar({ showDocumentName: true });
+
+      expect(within(screen.getByRole("banner")).getByText("plan.md")).toBeInTheDocument();
+      expect(screen.queryByTestId("top-bar-drag-region")).not.toBeInTheDocument();
+    });
+
+    it("shows an unsaved dot with an accessible label only while the document has unsaved changes", () => {
+      useDocumentStore.setState({ isDirty: true });
+      renderBar({ showDocumentName: true });
+
+      expect(screen.getByRole("img", { name: "Unsaved changes" })).toBeInTheDocument();
+    });
+
+    it("shows no dot for a saved document", () => {
+      renderBar({ showDocumentName: true });
+
+      expect(screen.queryByRole("img", { name: "Unsaved changes" })).not.toBeInTheDocument();
+    });
+
+    it("lets a long name truncate instead of overflowing", () => {
+      useDocumentStore.setState({ filePath: `C:\\notes\\${"long".repeat(40)}.md` });
+      renderBar({ showDocumentName: true });
+
+      expect(screen.getByTestId("top-bar-document-name")).toHaveClass("truncate");
+    });
+
+    it("keeps the name and adds the dot in the desktop title bar", () => {
+      useDocumentStore.setState({ isDirty: true });
+      renderBar({ showDocumentName: true, windowAdapter: { ...desktopWindow, hasCustomTitleBar: true } });
+
+      const dragArea = screen.getByTestId("top-bar-drag-region");
+      expect(dragArea).toHaveTextContent("plan.md");
+      expect(within(dragArea).getByRole("img", { name: "Unsaved changes" })).toBeInTheDocument();
+    });
+
+    it("is unchanged with the mode off: no name on the web, no dot on desktop", () => {
+      useDocumentStore.setState({ isDirty: true });
+      renderBar();
+      expect(screen.queryByText("plan.md")).not.toBeInTheDocument();
+    });
+
+    it("shows no dot on desktop with the mode off", () => {
+      useDocumentStore.setState({ isDirty: true });
+      renderBar({ windowAdapter: { ...desktopWindow, hasCustomTitleBar: true } });
+
+      expect(screen.getByTestId("top-bar-drag-region")).toHaveTextContent("plan.md");
+      expect(screen.queryByRole("img", { name: "Unsaved changes" })).not.toBeInTheDocument();
     });
   });
 

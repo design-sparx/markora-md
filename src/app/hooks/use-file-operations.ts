@@ -80,15 +80,16 @@ export function useFileOperations(fileAdapter: FileAdapter) {
     }
   }, [fileAdapter, handleImportFiles, openDocument]);
 
-  const handleSaveAs = useCallback(async () => {
+  /** Resolves true only when the document ended up saved; a cancelled dialog or a failed write is false. */
+  const handleSaveAs = useCallback(async (): Promise<boolean> => {
     const { activeDocumentId, content, filePath } = useDocumentStore.getState();
-    if (!activeDocumentId) return;
+    if (!activeDocumentId) return true;
 
     try {
       if (fileAdapter.supportsFileExport() && fileAdapter.exportFile) {
         const exportName = await exportCurrentDocument();
         if (exportName) toast.success(`Downloaded ${exportName}`);
-        return;
+        return true;
       }
 
       // Only a new document starts in the default save folder; one that already has a file is left to the OS.
@@ -101,16 +102,19 @@ export function useFileOperations(fileAdapter: FileAdapter) {
         setFilePath(savePath);
         markClean();
         toast.success(`Saved ${getDocumentExportName(savePath, content)}`);
+        return true;
       }
+      return false;
     } catch (error) {
       setFileError("Failed to save file. Please try again.");
       console.error("save file failed:", error);
+      return false;
     }
   }, [exportCurrentDocument, fileAdapter, markClean, setFilePath]);
 
-  const saveDocument = useCallback(async (announce: boolean) => {
+  const saveDocument = useCallback(async (announce: boolean): Promise<boolean> => {
     const { activeDocumentId, filePath, content, openDocuments } = useDocumentStore.getState();
-    if (!activeDocumentId) return;
+    if (!activeDocumentId) return true;
 
     try {
       const activeDocument = openDocuments.find((document) => document.id === activeDocumentId);
@@ -119,27 +123,47 @@ export function useFileOperations(fileAdapter: FileAdapter) {
         await fileAdapter.writeWorkspaceFile(activeDocument.handle, content);
         markClean();
         if (announce) toast.success(`Saved ${getDocumentExportName(activeDocument.filePath, content)}`);
-        return;
+        return true;
       }
 
       if (fileAdapter.supportsFileExport() && fileAdapter.exportFile) {
         const exportName = await exportCurrentDocument();
         if (announce && exportName) toast.success(`Downloaded ${exportName}`);
-        return;
+        return true;
       }
 
       if (filePath) {
         await fileAdapter.writeFile(filePath, content);
         markClean();
         if (announce) toast.success(`Saved ${getDocumentExportName(filePath, content)}`);
-      } else {
-        await handleSaveAs();
+        return true;
       }
+      return await handleSaveAs();
     } catch (error) {
       setFileError("Failed to save file. Please try again.");
       console.error("save file failed:", error);
+      return false;
     }
   }, [exportCurrentDocument, fileAdapter, handleSaveAs, markClean]);
+
+  /**
+   * Saves every tab with unsaved edits, one at a time (a tab with no file asks where to save it).
+   * Stops and resolves false at the first one that is cancelled or fails, so a caller about to
+   * close the app knows something is still unsaved.
+   */
+  const saveAllDirty = useCallback(async (): Promise<boolean> => {
+    const dirtyIds = useDocumentStore
+      .getState()
+      .openDocuments.filter((document) => document.isDirty)
+      .map((document) => document.id);
+
+    for (const id of dirtyIds) {
+      // Saving works on the active document, so bring each one forward in turn.
+      useDocumentStore.getState().selectDocument(id);
+      if (!(await saveDocument(false))) return false;
+    }
+    return true;
+  }, [saveDocument]);
 
   /** Explicit save (menu, shortcut): confirms with a toast. */
   const handleSave = useCallback(() => saveDocument(true), [saveDocument]);
@@ -160,5 +184,14 @@ export function useFileOperations(fileAdapter: FileAdapter) {
     return Boolean(filePath);
   }, [fileAdapter]);
 
-  return { fileError, clearFileError, handleOpen, handleSave, handleAutosave, handleSaveAs, canSaveInPlace };
+  return {
+    fileError,
+    clearFileError,
+    handleOpen,
+    handleSave,
+    handleAutosave,
+    handleSaveAs,
+    saveAllDirty,
+    canSaveInPlace,
+  };
 }

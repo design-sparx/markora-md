@@ -6,6 +6,11 @@ export const webWindowAdapter: WindowAdapter = {
   async minimize() {},
   async toggleMaximize() {},
   async close() {},
+  // The browser guards its own tab with beforeunload, and the workspace is persisted, so nothing to intercept.
+  async onCloseRequested() {
+    return () => {};
+  },
+  async destroy() {},
   async isMaximized() {
     return false;
   },

@@ -1,3 +1,7 @@
+export interface CloseRequestedEvent {
+  preventDefault(): void;
+}
+
 export interface WindowAdapter {
   /**
    * True when Markora draws its own title bar (the desktop window has no OS decorations).
@@ -8,6 +12,13 @@ export interface WindowAdapter {
   toggleMaximize(): Promise<void>;
   /** Asks the window to close, exactly as the OS close button would. */
   close(): Promise<void>;
+  /**
+   * Calls `listener` when the window is asked to close (caption button, Alt+F4, the OS). The listener
+   * can call `preventDefault()` to keep the window open. Returns an unsubscribe.
+   */
+  onCloseRequested(listener: (event: CloseRequestedEvent) => void): Promise<() => void>;
+  /** Closes the window immediately, without raising another close request. */
+  destroy(): Promise<void>;
   isMaximized(): Promise<boolean>;
   /** Opens the Windows 11 Snap Layouts flyout, which the OS only offers on its own maximise button. */
   showSnapLayouts(): Promise<void>;

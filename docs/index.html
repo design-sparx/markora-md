@@ -36,7 +36,6 @@
 
     /* ── TOP BAR (landing) ── */
     .topnav { display: flex; align-items: center; gap: 8px; }
-    .topnav .btn-outline span { color: var(--accent); }
 
     /* ── HERO ── */
     .hero { padding: 88px 0 56px; }
@@ -103,7 +102,8 @@
     .features { padding: 104px 0; }
     .feature-list { list-style: none; display: grid; grid-template-columns: repeat(2, 1fr); column-gap: 64px; }
     .feature-list li { display: grid; grid-template-columns: 44px 1fr; gap: 6px 14px; padding: 28px 0; border-top: 1px solid var(--rule); }
-    .feature-list .n { font-family: var(--font-mono); font-size: 13px; color: var(--accent); padding-top: 6px; }
+    .feature-list .n { color: var(--accent); padding-top: 2px; }
+    .feature-list .icon { width: 26px; height: 26px; }
     .feature-list h3 { font-family: var(--font-display); font-weight: 600; font-size: 24px; letter-spacing: -0.015em; line-height: 1.2; }
     .feature-list p { grid-column: 2; color: var(--ink-2); font-size: 16px; }
 
@@ -180,7 +180,7 @@
       </a>
       <nav class="topnav" aria-label="Primary">
         <a class="btn btn-ghost btn-sm hide-sm" href="#features">Features</a>
-        <a class="btn btn-outline btn-sm hide-sm" href="https://github.com/design-sparx/markora-md" target="_blank" rel="noopener"><span aria-hidden="true">★</span> Star on GitHub</a>
+        <a class="btn btn-outline btn-sm hide-sm" href="https://github.com/design-sparx/markora-md" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#brand-github"/></svg> Star on GitHub</a>
         <a class="btn btn-primary btn-sm" href="#download">Download</a>
       </nav>
     </div>
@@ -199,7 +199,7 @@
         </p>
         <div class="hero-actions rise d4">
           <a class="btn btn-primary" href="https://github.com/design-sparx/markora-md/releases/latest" data-msi-link>
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg>
+            <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#download"/></svg>
             Download for Windows (.msi)
           </a>
           <span class="hero-meta">Installer · <span data-size>MSI package</span></span>
@@ -253,14 +253,14 @@
           <h2 id="features-title">Everything a writing tool needs. Nothing it doesn't.</h2>
         </div>
         <ul class="feature-list">
-          <li><span class="n">01</span><h3>Write, side-by-side or read</h3><p>Markdown renders inline as you type, or sit it beside a live preview. Turn on Show syntax to see the raw text.</p></li>
-          <li><span class="n">02</span><h3>Outline you can reorder</h3><p>Headings with word counts per section. Drag a section to move it, and undo it like any edit.</p></li>
-          <li><span class="n">03</span><h3>Focus mode</h3><p>Hide the chrome and dim every paragraph but the one you are writing.</p></li>
-          <li><span class="n">04</span><h3>Command palette</h3><p>Press Ctrl+K to find any command. Slash commands and a formatting toolbar insert headings, lists, tables and code blocks.</p></li>
-          <li><span class="n">05</span><h3>Find, tabs and export</h3><p>Find and replace with regex, several documents in tabs, session restore, and export to HTML or PDF. Closing the window with unsaved changes asks before anything is lost.</p></li>
-          <li><span class="n">06</span><h3>Native, local and themeable</h3><p>A Tauri and Rust app that opens and saves plain <code>.md</code> files. Seven colour schemes, each in light and dark. Your files never leave your machine.</p></li>
-          <li><span class="n">07</span><h3>Tables and images, drawn in place</h3><p>In Write view a markdown table becomes a real grid and <code>![alt](image.png)</code> shows the picture, including relative paths next to your file. Move the caret in and the raw text comes back.</p></li>
-          <li><span class="n">08</span><h3>As minimal as you like</h3><p>Switch on single-document mode to hide the tabs, hide the formatting bar, and zoom with Ctrl+Plus, Ctrl+Minus and Ctrl+mouse wheel. Set a default save folder for new files.</p></li>
+          <li><span class="n"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#layout-columns"/></svg></span><h3>Write, side-by-side or read</h3><p>Markdown renders inline as you type, or sit it beside a live preview. Turn on Show syntax to see the raw text.</p></li>
+          <li><span class="n"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#list-tree"/></svg></span><h3>Outline you can reorder</h3><p>Headings with word counts per section. Drag a section to move it, and undo it like any edit.</p></li>
+          <li><span class="n"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#focus-2"/></svg></span><h3>Focus mode</h3><p>Hide the chrome and dim every paragraph but the one you are writing.</p></li>
+          <li><span class="n"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#command"/></svg></span><h3>Command palette</h3><p>Press Ctrl+K to find any command. Slash commands and a formatting toolbar insert headings, lists, tables and code blocks.</p></li>
+          <li><span class="n"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#search"/></svg></span><h3>Find, tabs and export</h3><p>Find and replace with regex, several documents in tabs, session restore, and export to HTML or PDF. Closing the window with unsaved changes asks before anything is lost.</p></li>
+          <li><span class="n"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#shield-lock"/></svg></span><h3>Native, local and themeable</h3><p>A Tauri and Rust app that opens and saves plain <code>.md</code> files. Seven colour schemes, each in light and dark. Your files never leave your machine.</p></li>
+          <li><span class="n"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#table"/></svg></span><h3>Tables and images, drawn in place</h3><p>In Write view a markdown table becomes a real grid and <code>![alt](image.png)</code> shows the picture, including relative paths next to your file. Move the caret in and the raw text comes back.</p></li>
+          <li><span class="n"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#arrows-minimize"/></svg></span><h3>As minimal as you like</h3><p>Switch on single-document mode to hide the tabs, hide the formatting bar, and zoom with Ctrl+Plus, Ctrl+Minus and Ctrl+mouse wheel. Set a default save folder for new files.</p></li>
         </ul>
       </div>
     </section>
@@ -303,7 +303,7 @@
 
           <div class="dl-card">
             <a class="btn btn-primary btn-lg" href="https://github.com/design-sparx/markora-md/releases/latest" data-msi-link>
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg>
+              <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#download"/></svg>
               Download Markora <span data-version-label>(latest)</span> .msi
             </a>
             <p class="dl-meta">

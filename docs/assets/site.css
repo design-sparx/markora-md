@@ -102,6 +102,11 @@ body {
 .btn-lg { padding: 16px 26px; font-size: 16px; }
 .btn-icon { width: 36px; height: 36px; padding: 0; border-radius: var(--radius-pill); }
 
+/* ── ICONS ──
+   Tabler Icons from assets/icons.svg: <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#name"/></svg>.
+   Size follows the font size, colour follows the text colour. */
+.icon { width: 1.25em; height: 1.25em; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
 /* ── FOOTER ── */
 .site-footer { background: var(--paper); padding: 40px 0; border-top: 1px solid var(--rule); }
 .site-footer .wrap { display: flex; flex-wrap: wrap; gap: 16px 32px; align-items: center; justify-content: space-between; }

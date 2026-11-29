@@ -9,22 +9,25 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Geist:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/site.css">
   <link rel="stylesheet" href="assets/legal.css">
   <style>
     .release-list { display: grid; gap: 14px; margin-top: 8px; }
-    .release { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: center; border: 1px solid var(--rule); border-radius: 12px; padding: 16px 18px; background: var(--paper-2); }
+    .release { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: center; border: 1px solid var(--rule); border-radius: var(--radius-md); padding: 16px 18px; background: var(--paper-2); }
     .release-meta { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 4px; }
     .release-title { font-family: var(--font-display); font-size: 20px; font-weight: 600; color: var(--ink); }
-    .badge { font-family: var(--font-mono); font-size: 12px; border: 1px solid var(--accent); color: var(--accent); border-radius: 999px; padding: 2px 10px; }
+    .badge { font-family: var(--font-mono); font-size: 12px; border: 1px solid var(--accent); color: var(--accent); border-radius: var(--radius-pill); padding: 2px 10px; }
     .release-note { font-family: var(--font-mono); font-size: 13px; color: var(--ink-3); overflow-wrap: anywhere; }
-    .download { font: 600 14px/1 var(--font-ui); text-decoration: none; background: var(--ink); color: var(--paper); border-radius: 10px; padding: 12px 18px; white-space: nowrap; transition: background .15s ease; }
-    .download:hover { background: var(--accent); color: #fff; }
     .empty, .loading { color: var(--ink-3); }
     @media (max-width: 700px) {
       .release { grid-template-columns: minmax(0, 1fr); }
-      .download { text-align: center; }
     }
   </style>
+  <link rel="icon" type="image/png" href="favicon-96x96.png" sizes="96x96">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="shortcut icon" href="favicon.ico">
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+  <script src="assets/theme.js"></script>
 </head>
 <body>
   <header class="topbar">
@@ -33,7 +36,7 @@
         <img src="assets/logo.png" alt="" width="28" height="28">
         Markora
       </a>
-      <a class="back" href="./">&larr; Back to home</a>
+      <a class="btn btn-ghost btn-sm" href="./">&larr; Back to home</a>
     </div>
   </header>
 
@@ -90,20 +93,34 @@
                 <div>${published}</div>
               </div>
             </div>
-            <a class="download" href="${item.url}">Download MSI</a>
+            <a class="btn ${item.current ? 'btn-primary' : 'btn-outline'} btn-sm" href="${item.url}">Download MSI</a>
           </article>
         `;
       }).join('');
     };
 
-    fetch('./releases.json', { cache: 'no-store' })
+    // Releases are published to GitHub by CI, so the list is read from there.
+    fetch('https://api.github.com/repos/design-sparx/markora-md/releases?per_page=100', { headers: { Accept: 'application/vnd.github+json' } })
       .then((response) => {
-        if (!response.ok) throw new Error('Could not load release manifest.');
+        if (!response.ok) throw new Error('Could not load releases.');
         return response.json();
       })
-      .then((items) => render(Array.isArray(items) ? items : []))
+      .then((releases) => {
+        const items = (Array.isArray(releases) ? releases : [])
+          .filter((r) => !r.draft && !r.prerelease)
+          .map((r) => ({ r, msi: (r.assets || []).find((a) => /\.msi$/i.test(a.name)) }))
+          .filter((x) => x.msi)
+          .map((x, index) => ({
+            version: String(x.r.tag_name || '').replace(/^v/, ''),
+            filename: x.msi.name,
+            url: x.msi.browser_download_url,
+            publishedAt: x.r.published_at,
+            current: index === 0,
+          }));
+        render(items);
+      })
       .catch(() => {
-        list.innerHTML = '<p class="empty">Release history is unavailable right now.</p>';
+        list.innerHTML = '<p class="empty">Release history is unavailable right now. See the <a href="https://github.com/design-sparx/markora-md/releases" target="_blank" rel="noopener">GitHub releases</a>.</p>';
       });
   </script>
 </body>

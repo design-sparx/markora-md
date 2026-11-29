@@ -21,7 +21,6 @@ $tag = "v$Version"
 $targetName = "Markora-MD_$Version.msi"
 $releaseDir = Join-Path "docs/releases" $Version
 $targetPath = Join-Path $releaseDir $targetName
-$manifestPath = "docs/releases.json"
 $latestPath = "docs/latest.json"
 $downloadUrl = "https://design-sparx.github.io/markora-md/releases/$Version/$targetName"
 
@@ -59,33 +58,7 @@ if ($LASTEXITCODE -ne 0) {
   throw "build-update-manifest failed with exit code $LASTEXITCODE"
 }
 
-if (Test-Path $manifestPath) {
-  $manifest = Get-Content $manifestPath -Raw | ConvertFrom-Json
-} else {
-  $manifest = @()
-}
-
-$manifest = @($manifest | Where-Object { $_.version -ne $Version })
-$manifest += [pscustomobject]@{
-  version = $Version
-  tag = $tag
-  filename = $targetName
-  url = $downloadUrl
-  publishedAt = (Get-Date).ToUniversalTime().ToString("o")
-  current = $true
-}
-
-$manifest = $manifest |
-  Sort-Object { [version]$_.version } -Descending |
-  ForEach-Object -Begin { $first = $true } -Process {
-    $_.current = $first
-    $first = $false
-    $_
-  }
-
-$manifest | ConvertTo-Json -Depth 10 | Set-Content $manifestPath
-
-git add $releaseDir $manifestPath $latestPath
+git add $releaseDir $latestPath
 git commit -m "chore: publish msi for $Version"
 git push origin main
 

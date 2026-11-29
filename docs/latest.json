@@ -1,11 +1,11 @@
 {
-  "version": "1.7.0",
-  "notes": "## What's Changed * feat: show what's new after a successful update by @kelvink96 in https://github.com/kelvink96/markora/pull/71   **Full Changelog**: https://github.com/kelvink96/markora/compare/v1.6.1...v1.7.0",
-  "pub_date": "2026-11-21T19:24:58.657Z",
+  "version": "1.8.0",
+  "notes": "## What's Changed * fix: confirm before closing the window with unsaved changes by @kelvink96 in https://github.com/design-sparx/markora-md/pull/78 * chore: point repo links and updater at design-sparx/markora-md by @kelvink96 in https://github.com/design-sparx/markora-md/pull/77 * feat: add keyboard and mouse wheel shortcuts for zoom by @kelvink96 in https://github.com/design-sparx/markora-md/pull/79 * feat: add option to show or hide the formatting toolbar by @kelvink96 in https://github.com/design-sparx/markora-md/pull/80 * feat: single-document mode (hide the tab strip) by @kelvink96 in https://github.com/design-sparx/markora-md/pull/88 * feat: render tables as a grid in Write mode by @kelvink96 in https://github.com/design-sparx/markora-md/pull/89 * feat: preview images inline in Write mode by @kelvink96 in https://github.com/design-sparx/markora-md/pull/90   **Full Changelog**: https://github.com/design-sparx/markora-md/compare/v1.7.0...v1.8.0",
+  "pub_date": "2026-11-29T15:01:31.018Z",
   "platforms": {
     "windows-x86_64": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSRUE2Uml6azdpVDlkVVZjRlJyNml0aERNeHlXMG4veDNDaENLSFFMbkF6Z3VPUEcrVUFPRFg1SE9HV3RLMUIrQjhFTEc5ZFZjcjQySm56Njk3QnIvR295c1dzd0VoaXdNPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk1Mjg5MDk4CWZpbGU6TWFya29yYS1NRF8xLjcuMC5tc2kKS0VNbWluU2tQSGNGcWZLWnhiNWZXNWVZaE9obUxnOGw1TmJKMXJLb2Fna0tnQk5hUnFYSEF4dnBnMXh1UGZkUi9BL21yTnZsUmxLLzdWdTl0cVozQXc9PQo=",
-      "url": "https://github.com/kelvink96/markora/releases/download/v1.7.0/Markora-MD_1.7.0.msi"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSRUE2Uml6azdpVHhsWHBNbHZNcnJsL1FpQ2ZrTWppUldMRTEzS3VFcVdBQWsrOVYrNlArTGRpL0JYMForNjZNWXJKZmd2b0pHblVtclRKVmlIcWF1Nk9qRmRFb0krNmdRPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk1OTY0NDkwCWZpbGU6TWFya29yYS1NRF8xLjguMC5tc2kKU3ozUExRUjhQVlVNbXZ3THB3QVQwYzZHZWV2VThMYWFQbHhTa2p1a25pNlVQcTNBMGdOTTlTQ3hLRGdDSlN1L09vUStkTHU0amw3OFFSZml1ZGRpRGc9PQo=",
+      "url": "https://github.com/design-sparx/markora-md/releases/download/v1.8.0/Markora-MD_1.8.0.msi"
     }
   }
 }

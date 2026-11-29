@@ -48,7 +48,7 @@
 
     var button = document.createElement('button');
     button.type = 'button';
-    button.className = 'theme-toggle';
+    button.className = 'btn btn-ghost btn-icon';
 
     function render() {
       var next = ORDER[(ORDER.indexOf(mode) + 1) % ORDER.length];

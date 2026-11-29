@@ -28,93 +28,15 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700;1,9..144,400;1,9..144,600&family=Geist:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 
+  <link rel="stylesheet" href="assets/site.css">
   <style>
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
-    /* Each token is light-dark(light, dark). color-scheme picks the side: the system setting by default, or the visitor's choice via data-theme (set by assets/theme.js). */
-    :root { color-scheme: light dark; }
-    :root[data-theme="light"] { color-scheme: light; }
-    :root[data-theme="dark"] { color-scheme: dark; }
-
-    :root {
-      --paper: light-dark(#f6f1e7, #10121c);
-      --paper-2: light-dark(#efe8d9, #171a29);
-      --ink: light-dark(#17150f, #eceefb);
-      --ink-2: light-dark(#4a463b, #b3b7d1);
-      --ink-3: light-dark(#6f6a5c, #8a8fae);
-      --rule: light-dark(#d9d0bc, #2a2f48);
-      --accent: light-dark(#5b4bdb, #a79bff);
-      --accent-ink: light-dark(#ffffff, #0b0d17);
-      /* The download band and the product frame are dark in both themes; dark mode only shifts them a step darker. */
-      --night: light-dark(#0b0d17, #080a12);
-      --night-2: #151827;
-      --frame-edge: light-dark(#17150f, #2a2f48);
-      --font-display: 'Fraunces', Georgia, 'Times New Roman', serif;
-      --font-ui: 'Geist', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-      --font-mono: 'IBM Plex Mono', 'Cascadia Code', Consolas, monospace;
-      --wrap: 1120px;
-    }
-
     html { scroll-behavior: smooth; }
 
-    body {
-      font-family: var(--font-ui);
-      font-size: 17px; line-height: 1.6;
-      background: var(--paper);
-      color: var(--ink);
-      -webkit-font-smoothing: antialiased;
-    }
-
     a { color: inherit; }
-    :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
 
-    .wrap { max-width: var(--wrap); margin: 0 auto; padding: 0 28px; }
-
-    .skip {
-      position: absolute; left: 12px; top: -48px; z-index: 200;
-      background: var(--ink); color: var(--paper); padding: 10px 16px; border-radius: 8px;
-    }
-    .skip:focus { top: 12px; }
-
-    /* ── TOP BAR ── */
-    .topbar {
-      position: sticky; top: 0; z-index: 100;
-      background: color-mix(in srgb, var(--paper) 88%, transparent);
-      backdrop-filter: blur(10px);
-      border-bottom: 1px solid var(--rule);
-    }
-    .topbar .wrap { display: flex; align-items: center; justify-content: space-between; height: 64px; }
-
-    .brand {
-      display: inline-flex; align-items: center; gap: 10px;
-      font-family: var(--font-display); font-weight: 700; font-size: 20px;
-      letter-spacing: -0.3px; text-decoration: none;
-    }
-    .brand img { width: 28px; height: 28px; border-radius: 7px; display: block; }
-
-    .topnav { display: flex; align-items: center; gap: 28px; font-size: 15px; }
-    .topnav a { text-decoration: none; color: var(--ink-2); }
-    .topnav a:hover { color: var(--ink); }
-    .topnav a.btn { color: var(--paper); }
-    .topnav a.btn:hover { color: var(--accent-ink); }
-    .topnav a.star { border: 1px solid var(--rule); border-radius: 999px; padding: 6px 14px; font-size: 14px; color: var(--ink); }
-    .topnav a.star:hover { border-color: var(--ink); }
-    .topnav a.star span { color: var(--accent); }
-
-    .theme-toggle { display: inline-grid; place-items: center; width: 36px; height: 36px; border: 1px solid var(--rule); border-radius: 999px; background: transparent; color: var(--ink-2); cursor: pointer; }
-    .theme-toggle:hover { border-color: var(--ink); color: var(--ink); }
-
-    .btn {
-      display: inline-flex; align-items: center; gap: 10px;
-      font: 600 15px/1 var(--font-ui);
-      padding: 14px 22px; border-radius: 10px; text-decoration: none;
-      border: 1.5px solid var(--ink); color: var(--ink); background: transparent;
-      transition: transform .15s ease, background .15s ease, color .15s ease;
-    }
-    .btn:hover { transform: translateY(-1px); }
-    .btn-solid { background: var(--ink); color: var(--paper); }
-    .btn-solid:hover { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
-    .btn-sm { padding: 10px 16px; font-size: 14px; }
+    /* ── TOP BAR (landing) ── */
+    .topnav { display: flex; align-items: center; gap: 8px; }
+    .topnav .btn-outline span { color: var(--accent); }
 
     /* ── HERO ── */
     .hero { padding: 88px 0 56px; }
@@ -151,10 +73,10 @@
     /* ── PRODUCT SHOT ── */
     .stage { padding: 8px 0 96px; }
     .stage-frame {
-      background: var(--night); border-radius: 16px; padding: 14px;
+      background: var(--night); border-radius: var(--radius-lg); padding: 14px;
       box-shadow: 0 2px 0 var(--frame-edge), 0 40px 80px -30px light-dark(rgba(23,21,15,.45), rgba(0,0,0,.6));
     }
-    .stage-frame img { display: block; width: 100%; height: auto; border-radius: 8px; }
+    .stage-frame img { display: block; width: 100%; height: auto; border-radius: var(--radius-sm); }
     .caption { margin-top: 16px; font-family: var(--font-mono); font-size: 13px; color: var(--ink-3); display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
 
     /* ── TYPE THIS / READ THAT ── */
@@ -164,7 +86,7 @@
     h2 { font-family: var(--font-display); font-weight: 600; font-size: clamp(32px, 4.6vw, 52px); line-height: 1.05; letter-spacing: -0.025em; }
     .section-head p { margin-top: 16px; color: var(--ink-2); font-size: 18px; }
 
-    .pair { display: grid; grid-template-columns: 1fr 1fr; border: 1.5px solid var(--frame-edge); border-radius: 14px; overflow: hidden; background: var(--paper); }
+    .pair { display: grid; grid-template-columns: 1fr 1fr; border: 1.5px solid var(--frame-edge); border-radius: var(--radius-lg); overflow: hidden; background: var(--paper); }
     .pair > div { padding: 30px 32px; min-width: 0; }
     .pair-src { background: var(--night); color: #d9dcf0; font-family: var(--font-mono); font-size: 14.5px; line-height: 1.8; white-space: pre-wrap; }
     .pair-src .h { color: #a79bff; font-weight: 500; }
@@ -173,7 +95,7 @@
     .pair-out { font-family: var(--font-display); font-size: 18px; line-height: 1.6; }
     .pair-out h3 { font-size: 34px; line-height: 1.1; letter-spacing: -0.02em; font-weight: 600; margin-bottom: 14px; }
     .pair-out ul { margin: 10px 0 14px 1.2em; }
-    .pair-out code { font-family: var(--font-mono); font-size: .8em; background: var(--paper-2); border: 1px solid var(--rule); padding: 1px 6px; border-radius: 5px; }
+    .pair-out code { font-family: var(--font-mono); font-size: .8em; background: var(--paper-2); border: 1px solid var(--rule); padding: 1px 6px; border-radius: var(--radius-sm); }
     .pair-out blockquote { border-left: 3px solid var(--accent); padding-left: 16px; color: var(--ink-2); font-style: italic; }
     .pair-label { display: block; font-family: var(--font-mono); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; margin-bottom: 14px; opacity: .65; }
 
@@ -188,46 +110,43 @@
     /* ── THEMES ── */
     .themes { padding: 0 0 104px; }
     .theme-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
-    .theme-grid figure { background: var(--paper-2); border: 1px solid var(--rule); border-radius: 14px; padding: 12px; }
-    .theme-grid img { display: block; width: 100%; height: auto; border-radius: 8px; border: 1px solid var(--rule); }
+    .theme-grid figure { background: var(--paper-2); border: 1px solid var(--rule); border-radius: var(--radius-lg); padding: 12px; }
+    .theme-grid img { display: block; width: 100%; height: auto; border-radius: var(--radius-sm); border: 1px solid var(--rule); }
     .theme-grid figcaption { padding: 14px 6px 4px; font-family: var(--font-mono); font-size: 13px; color: var(--ink-3); }
 
-    /* ── DOWNLOAD ── */
-    .download { background: var(--night); color: #eceefb; padding: 104px 0; }
-    .download .kicker { color: #a79bff; }
-    .download h2 { color: #fff; }
+    /* ── DOWNLOAD ──
+       A dark band in both themes. It redefines the colour tokens, so the shared buttons and text styles work here unchanged. */
+    .download {
+      --paper: var(--night); --paper-2: var(--night-2);
+      --ink: #ffffff; --ink-2: #aeb2cc; --ink-3: #9aa0bd;
+      --rule: #2a2f48; --rule-strong: #3b4166;
+      --accent: #a79bff; --accent-ink: var(--night);
+      background: var(--paper); color: var(--ink); padding: 104px 0;
+    }
+    .download h2 { color: var(--ink); }
     .dl-grid { display: grid; grid-template-columns: 1.1fr .9fr; gap: 64px; align-items: start; }
-    .dl-lede { margin-top: 16px; color: #aeb2cc; font-size: 18px; max-width: 44ch; }
+    .dl-lede { margin-top: 16px; color: var(--ink-2); font-size: 18px; max-width: 44ch; }
 
-    .dl-card { margin-top: 32px; background: var(--night-2); border: 1px solid #2a2f48; border-radius: 16px; padding: 28px; }
-    .dl-card .btn { background: #fff; color: var(--night); border-color: #fff; font-size: 16px; padding: 16px 26px; }
-    .dl-card .btn:hover { background: #a79bff; border-color: #a79bff; color: var(--night); }
-    .dl-meta { margin-top: 16px; font-family: var(--font-mono); font-size: 13px; color: #9aa0bd; display: flex; flex-wrap: wrap; gap: 6px 18px; }
-    .dl-alt { margin-top: 18px; font-size: 14px; color: #9aa0bd; }
-    .dl-alt a { color: #cfd2ea; }
-    .dl-notes { margin-top: 28px; padding-top: 22px; border-top: 1px solid #2a2f48; }
+    .dl-card { margin-top: 32px; background: var(--paper-2); border: 1px solid var(--rule); border-radius: var(--radius-lg); padding: 28px; }
+    .dl-meta { margin-top: 16px; font-family: var(--font-mono); font-size: 13px; color: var(--ink-3); display: flex; flex-wrap: wrap; gap: 6px 18px; }
+    .dl-alt { margin-top: 18px; font-size: 14px; color: var(--ink-3); }
+    .dl-alt a { color: var(--ink-2); }
+    .dl-notes { margin-top: 28px; padding-top: 22px; border-top: 1px solid var(--rule); }
     .dl-notes[hidden] { display: none; }
-    .dl-notes h3 { font-size: 15px; color: #fff; margin-bottom: 10px; }
-    .dl-notes ul { list-style: none; display: grid; gap: 6px; font-size: 14px; color: #aeb2cc; }
+    .dl-notes h3 { font-size: 15px; color: var(--ink); margin-bottom: 10px; }
+    .dl-notes ul { list-style: none; display: grid; gap: 6px; font-size: 14px; color: var(--ink-2); }
 
     .steps { list-style: none; counter-reset: s; }
-    .steps li { counter-increment: s; position: relative; padding: 0 0 26px 52px; color: #aeb2cc; font-size: 16px; }
+    .steps li { counter-increment: s; position: relative; padding: 0 0 26px 52px; color: var(--ink-2); font-size: 16px; }
     .steps li::before {
       content: counter(s); position: absolute; left: 0; top: -2px;
-      width: 34px; height: 34px; border-radius: 50%; border: 1.5px solid #3b4166;
-      display: grid; place-items: center; font-family: var(--font-mono); font-size: 13px; color: #cfd2ea;
+      width: 34px; height: 34px; border-radius: var(--radius-pill); border: 1.5px solid var(--rule-strong);
+      display: grid; place-items: center; font-family: var(--font-mono); font-size: 13px; color: var(--ink-2);
     }
-    .steps strong { display: block; color: #fff; font-weight: 600; margin-bottom: 2px; }
-    .note { margin-top: 8px; padding: 16px 18px; border: 1px dashed #3b4166; border-radius: 12px; font-size: 14.5px; color: #aeb2cc; }
-    .note strong { color: #fff; }
-
-    /* ── FOOTER ── */
-    .site-footer { background: var(--paper); padding: 40px 0; border-top: 1px solid var(--rule); }
-    .site-footer .wrap { display: flex; flex-wrap: wrap; gap: 16px 32px; align-items: center; justify-content: space-between; }
-    .footer-links { display: flex; flex-wrap: wrap; gap: 8px 24px; font-size: 15px; }
-    .footer-links a { color: var(--ink-2); text-decoration: none; }
-    .footer-links a:hover { color: var(--ink); text-decoration: underline; }
-    .footer-copy { font-family: var(--font-mono); font-size: 12px; color: var(--ink-3); }
+    .steps strong { display: block; color: var(--ink); font-weight: 600; margin-bottom: 2px; }
+    .note { margin-top: 8px; padding: 16px 18px; border: 1px dashed var(--rule-strong); border-radius: var(--radius-md); font-size: 14.5px; color: var(--ink-2); }
+    .note strong { color: var(--ink); }
+    .note a { color: var(--ink); }
 
     /* ── RESPONSIVE ── */
     @media (max-width: 860px) {
@@ -236,15 +155,12 @@
       .topnav .hide-sm { display: none; }
     }
     @media (max-width: 560px) {
-      body { font-size: 16px; }
-      .wrap { padding: 0 20px; }
       .hero { padding: 56px 0 40px; }
       .hero-lede { font-size: 18px; }
       .band, .features, .download { padding: 72px 0; }
       .themes { padding-bottom: 72px; }
       .pair > div { padding: 22px 20px; }
-      .btn { width: 100%; justify-content: center; }
-      .topnav .btn { width: auto; }
+      .hero-actions .btn, .dl-card .btn { width: 100%; }
     }
   </style>
   <link rel="icon" type="image/png" href="favicon-96x96.png" sizes="96x96">
@@ -263,9 +179,9 @@
         Markora
       </a>
       <nav class="topnav" aria-label="Primary">
-        <a class="hide-sm" href="#features">Features</a>
-        <a class="hide-sm star" href="https://github.com/design-sparx/markora-md" target="_blank" rel="noopener"><span aria-hidden="true">★</span> Star on GitHub</a>
-        <a class="btn btn-solid btn-sm" href="#download">Download</a>
+        <a class="btn btn-ghost btn-sm hide-sm" href="#features">Features</a>
+        <a class="btn btn-outline btn-sm hide-sm" href="https://github.com/design-sparx/markora-md" target="_blank" rel="noopener"><span aria-hidden="true">★</span> Star on GitHub</a>
+        <a class="btn btn-primary btn-sm" href="#download">Download</a>
       </nav>
     </div>
   </header>
@@ -282,7 +198,7 @@
           Type on the left, read on the right. No account, no cloud, no browser tab.
         </p>
         <div class="hero-actions rise d4">
-          <a class="btn btn-solid" href="https://github.com/design-sparx/markora-md/releases/latest" data-msi-link>
+          <a class="btn btn-primary" href="https://github.com/design-sparx/markora-md/releases/latest" data-msi-link>
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg>
             Download for Windows (.msi)
           </a>
@@ -386,7 +302,7 @@
           <p class="dl-lede">Free and open source. A standard Windows installer, no account needed.</p>
 
           <div class="dl-card">
-            <a class="btn" href="https://github.com/design-sparx/markora-md/releases/latest" data-msi-link>
+            <a class="btn btn-primary btn-lg" href="https://github.com/design-sparx/markora-md/releases/latest" data-msi-link>
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg>
               Download Markora <span data-version-label>(latest)</span> .msi
             </a>
@@ -409,7 +325,7 @@
             <li><strong>Double-click to install</strong>Follow the installer. It takes a few seconds.</li>
             <li><strong>Open any .md file</strong>Launch Markora from the Start menu, or press Ctrl+O to open a file.</li>
           </ol>
-          <p class="note"><strong>Seeing a SmartScreen prompt?</strong> If Windows shows "Windows protected your PC" for a new release, choose <em>More info</em>, then <em>Run anyway</em>. The installer is built and signed by a GitHub Actions workflow in the <a href="https://github.com/design-sparx/markora-md" target="_blank" rel="noopener" style="color:#cfd2ea">public repository</a>.</p>
+          <p class="note"><strong>Seeing a SmartScreen prompt?</strong> If Windows shows "Windows protected your PC" for a new release, choose <em>More info</em>, then <em>Run anyway</em>. The installer is built and signed by a GitHub Actions workflow in the <a href="https://github.com/design-sparx/markora-md" target="_blank" rel="noopener">public repository</a>.</p>
         </div>
       </div>
     </section>

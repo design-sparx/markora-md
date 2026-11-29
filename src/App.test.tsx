@@ -741,6 +741,7 @@ describe("App", () => {
     expect(screen.getByText("2 tabs")).toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: "toggle-tabs" }));
+    await user.click(screen.getByRole("button", { name: "Close document" }));
 
     expect(screen.queryByText(/^\d+ tabs$/)).not.toBeInTheDocument();
     expect(useSettingsStore.getState().settings.appearance.singleDocumentMode).toBe(true);
@@ -755,7 +756,7 @@ describe("App", () => {
 
     await user.click(screen.getByRole("button", { name: "toggle-tabs" }));
 
-    expect(screen.getByText("2 tabs")).toBeInTheDocument();
+    expect(screen.getByText("1 tabs")).toBeInTheDocument();
   });
 
   it("turns single-document mode on from the Settings switch too", async () => {
@@ -764,6 +765,7 @@ describe("App", () => {
     render(<App />);
     await user.click(screen.getByRole("button", { name: "open-settings" }));
     await user.click(screen.getByLabelText("Single-document mode"));
+    await user.click(screen.getByRole("button", { name: "Close document" }));
 
     expect(useSettingsStore.getState().settings.appearance.singleDocumentMode).toBe(true);
   });
@@ -887,6 +889,104 @@ describe("App", () => {
     await user.click(screen.getByRole("button", { name: "new-from-menu" }));
 
     expect(useDocumentStore.getState().openDocuments).toHaveLength(3);
+  });
+
+  describe("turning single-document mode on with other documents open", () => {
+    const singleMode = () => useSettingsStore.getState().settings.appearance.singleDocumentMode;
+    const openIds = () => useDocumentStore.getState().openDocuments.map((document) => document.id);
+
+    function seedThreeDocuments() {
+      useDocumentStore.setState({
+        openDocuments: [
+          { id: "document-1", content: "# One", filePath: "D:\notes\one.md", isDirty: true },
+          { id: "document-2", content: "# Dirty", filePath: "D:\notes\dirty.md", isDirty: true },
+          { id: "document-3", content: "# Three", filePath: "D:\notes\three.md", isDirty: true },
+        ],
+        activeDocumentId: "document-2",
+        content: "# Dirty",
+        filePath: "D:\notes\dirty.md",
+        isDirty: true,
+      });
+    }
+
+    it("asks before closing the others, keeps the active document and closes clean ones silently (Settings switch)", async () => {
+      const user = userEvent.setup();
+
+      render(<App />);
+      await user.click(screen.getByRole("button", { name: "open-settings" }));
+      await user.click(screen.getByLabelText("Single-document mode"));
+
+      expect(screen.getByRole("alertdialog", { name: "Close 1 other document?" })).toBeInTheDocument();
+      expect(singleMode()).toBe(false);
+
+      await user.click(screen.getByRole("button", { name: "Close document" }));
+
+      expect(singleMode()).toBe(true);
+      expect(openIds()).toEqual(["document-2"]);
+      expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
+    });
+
+    it("leaves the mode off and every document open when the confirmation is cancelled", async () => {
+      const user = userEvent.setup();
+
+      render(<App />);
+      await user.click(screen.getByRole("button", { name: "toggle-tabs" }));
+      await user.click(screen.getByRole("button", { name: "Cancel" }));
+
+      expect(singleMode()).toBe(false);
+      expect(openIds()).toEqual(["document-1", "document-2"]);
+      expect(screen.getByText("2 tabs")).toBeInTheDocument();
+    });
+
+    it("applies immediately with no dialog when only one document is open", async () => {
+      const user = userEvent.setup();
+      useDocumentStore.setState({
+        openDocuments: [{ id: "document-2", content: "# Dirty", filePath: "D:\notes\dirty.md", isDirty: true }],
+        activeDocumentId: "document-2",
+      });
+
+      render(<App />);
+      await user.click(screen.getByRole("button", { name: "toggle-tabs" }));
+
+      expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
+      expect(singleMode()).toBe(true);
+    });
+
+    it("offers each unsaved document its own prompt and finishes once all are answered (View command)", async () => {
+      const user = userEvent.setup();
+      seedThreeDocuments();
+
+      render(<App />);
+      await user.click(screen.getByRole("button", { name: "toggle-tabs" }));
+      expect(screen.getByRole("alertdialog", { name: "Close 2 other documents?" })).toBeInTheDocument();
+      await user.click(screen.getByRole("button", { name: "Close documents" }));
+
+      expect(screen.getByRole("alertdialog", { name: "Discard unsaved changes?" })).toBeInTheDocument();
+      await user.click(screen.getByRole("button", { name: "Discard" }));
+      expect(openIds()).toEqual(["document-2", "document-3"]);
+      expect(singleMode()).toBe(false);
+
+      await user.click(await screen.findByRole("button", { name: "Discard" }));
+
+      expect(openIds()).toEqual(["document-2"]);
+      expect(singleMode()).toBe(true);
+      expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
+    });
+
+    it("leaves the mode off and the remaining documents open when an unsaved prompt is cancelled", async () => {
+      const user = userEvent.setup();
+      seedThreeDocuments();
+
+      render(<App />);
+      await user.click(screen.getByRole("button", { name: "toggle-tabs" }));
+      await user.click(screen.getByRole("button", { name: "Close documents" }));
+      await user.click(screen.getByRole("button", { name: "Discard" }));
+      await user.click(await screen.findByRole("button", { name: "Cancel" }));
+
+      expect(singleMode()).toBe(false);
+      expect(openIds()).toEqual(["document-2", "document-3"]);
+      expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
+    });
   });
 
   it("zooms the editor and the preview together from the View menu command and saves it", async () => {

@@ -898,6 +898,55 @@ describe("App", () => {
       expect(openDocs()).toHaveLength(1);
     });
 
+    function seedRecentInAnotherProject(isDirty: boolean) {
+      const current = { id: "document-2", content: "# Current", filePath: "/notes/current.md", isDirty };
+      const elsewhere = { id: "document-9", content: "# Elsewhere", filePath: "/other/elsewhere.md", isDirty: false };
+      useDocumentStore.setState({
+        projects: [
+          { id: "project-a", name: "A", documents: [current], activeDocumentId: current.id },
+          { id: "project-b", name: "B", documents: [elsewhere], activeDocumentId: elsewhere.id },
+        ],
+        activeProjectId: "project-a",
+        openDocuments: [current],
+        activeDocumentId: current.id,
+        content: current.content,
+        filePath: current.filePath,
+        isDirty,
+        recentDocuments: [
+          { projectId: "project-b", documentId: elsewhere.id, filePath: elsewhere.filePath, title: "elsewhere", lastOpenedAt: 1 },
+        ],
+      });
+    }
+
+    const documentsAcrossProjects = () =>
+      useDocumentStore.getState().projects.flatMap((project) => project.documents.map((document) => document.id));
+
+    it("replaces the current document when a recent from another project is opened", async () => {
+      const user = userEvent.setup();
+      startWithOneDocument(false);
+      seedRecentInAnotherProject(false);
+
+      render(<App />);
+      await user.click(screen.getByRole("button", { name: "recent project-b/document-9" }));
+
+      expect(useDocumentStore.getState().activeDocumentId).toBe("document-9");
+      expect(documentsAcrossProjects()).toEqual(["document-9"]);
+    });
+
+    it("asks before a recent from another project replaces an unsaved document", async () => {
+      const user = userEvent.setup();
+      startWithOneDocument(true);
+      seedRecentInAnotherProject(true);
+
+      render(<App />);
+      await user.click(screen.getByRole("button", { name: "recent project-b/document-9" }));
+      expect(screen.getByRole("alertdialog", { name: "Save changes before replacing?" })).toBeInTheDocument();
+      await user.click(screen.getByRole("button", { name: "Cancel" }));
+
+      expect(useDocumentStore.getState().activeDocumentId).toBe("document-2");
+      expect(documentsAcrossProjects()).toEqual(["document-2", "document-9"]);
+    });
+
     it("keeps the document when Save is cancelled in the save dialog", async () => {
       const user = userEvent.setup();
       startWithOneDocument(true);

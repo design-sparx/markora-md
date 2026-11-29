@@ -230,10 +230,22 @@ export default function App() {
     void persistCurrentSettings();
   }, [persistCurrentSettings, toggleTheme, updateAppearance]);
 
-  const handleOpenRecent = useCallback((projectId: string, documentId: string) => {
-    selectProject(projectId);
-    selectDocument(documentId);
-  }, [selectProject, selectDocument]);
+  // A recent can belong to another project, so in single-document mode it replaces the current document too.
+  const handleOpenRecent = useCallback(
+    (projectId: string, documentId: string) => {
+      // The document already on screen: nothing to replace, so no prompt.
+      const { activeProjectId, activeDocumentId } = useDocumentStore.getState();
+      if (projectId === activeProjectId && documentId === activeDocumentId) return;
+
+      requestReplace(() =>
+        replacingCurrentDocument(() => {
+          selectProject(projectId);
+          selectDocument(documentId);
+        }),
+      );
+    },
+    [requestReplace, selectProject, selectDocument],
+  );
 
   const hasOpenDocuments = openDocuments.length > 0;
   // Derived rather than trusted from the store: if Focus can't apply (no document, another screen, another

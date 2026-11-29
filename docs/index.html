@@ -48,7 +48,24 @@
       --wrap: 1120px;
     }
 
-    html { scroll-behavior: smooth; }
+    /* Dark mode follows the system setting. The download band and the product frame are already dark, so they only shift a step darker. */
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --paper: #10121c;
+        --paper-2: #171a29;
+        --ink: #eceefb;
+        --ink-2: #b3b7d1;
+        --ink-3: #8a8fae;
+        --rule: #2a2f48;
+        --accent: #a79bff;
+        --accent-ink: #0b0d17;
+        --night: #080a12;
+      }
+      .stage-frame { box-shadow: 0 0 0 1px var(--rule), 0 40px 80px -30px rgba(0,0,0,.6); }
+      .pair { border-color: var(--rule); }
+    }
+
+    html { color-scheme: light dark; scroll-behavior: smooth; }
 
     body {
       font-family: var(--font-ui);

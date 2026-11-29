@@ -7,6 +7,13 @@
   --font-ui: 'Geist', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   --font-mono: 'IBM Plex Mono', 'Cascadia Code', Consolas, monospace;
 }
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #10121c; --paper-2: #171a29; --ink: #eceefb; --ink-2: #b3b7d1; --ink-3: #8a8fae;
+    --rule: #2a2f48; --accent: #a79bff; --accent-ink: #0b0d17;
+  }
+}
+html { color-scheme: light dark; }
 body { font-family: var(--font-ui); font-size: 17px; line-height: 1.6; background: var(--paper); color: var(--ink); -webkit-font-smoothing: antialiased; }
 a { color: var(--accent); }
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: 4px; }

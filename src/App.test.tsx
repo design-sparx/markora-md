@@ -770,6 +770,7 @@ describe("App", () => {
     expect(screen.queryByTestId("top-bar-document-name-on")).not.toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: "toggle-tabs" }));
+    await user.click(screen.getByRole("button", { name: "Close document" }));
     expect(screen.getByTestId("top-bar-document-name-on")).toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: "toggle-tabs" }));

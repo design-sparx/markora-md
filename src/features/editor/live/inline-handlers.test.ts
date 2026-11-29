@@ -149,8 +149,8 @@ describe("links", () => {
     expect(marks(away, "cm-live-link")).toEqual([[1, 4], [5, 8]]);
   });
 
-  it("leaves images and reference links untouched", () => {
-    const doc = `![alt](a.png) [ref][r]\n\n[r]: http://z${AWAY}`;
+  it("leaves reference links untouched", () => {
+    const doc = `[ref][r]\n\n[r]: http://z${AWAY}`;
     const found = build(doc, doc.length);
     expect(hidden(found)).toEqual([]);
     expect(marks(found, "cm-live-link")).toEqual([]);

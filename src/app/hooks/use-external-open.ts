@@ -3,7 +3,7 @@ import { toast } from "sonner";
 import type { FileAdapter } from "../../platform/files/types";
 import { useDocumentStore } from "../../store/document";
 import { useSettingsStore } from "../../features/settings/settings-store";
-import { replacingCurrentDocument } from "../single-document";
+import { replacingCurrentDocument, takeFirstOnly } from "../single-document";
 
 /** The file name at the end of a path, for messages. Handles both slash styles. */
 function baseName(path: string) {
@@ -38,7 +38,7 @@ export function useExternalOpen(
       if (paths.length === 0) return;
 
       if (useSettingsStore.getState().settings.appearance.singleDocumentMode) {
-        const [first, ...skipped] = paths;
+        const { first, announceSkipped } = takeFirstOnly(paths, baseName);
         requestReplace(async () => {
           try {
             const content = await fileAdapter.readFile(first);
@@ -48,9 +48,7 @@ export function useExternalOpen(
             toast.error(`Could not open ${baseName(first)}`);
             return;
           }
-          if (skipped.length > 0) {
-            toast(`Single-document mode: opened ${baseName(first)}, skipped ${skipped.length} other${skipped.length === 1 ? "" : "s"}`);
-          }
+          announceSkipped();
         });
         return;
       }

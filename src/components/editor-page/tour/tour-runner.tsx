@@ -10,20 +10,20 @@ import {
 } from "../../../features/tour/tour-layout";
 import { detectPlatform } from "../../../platform/runtime";
 import { useSettingsStore } from "../../../features/settings/settings-store";
-import { isTourEnded, stopsForPlatform, TOUR_STOPS, type TourEvent } from "../../../features/tour/tour-state";
+import { isTourEnded, stopsForPlatform, TOUR_STOPS, type TourAppearance, type TourEvent } from "../../../features/tour/tour-state";
 import { TourTooltip } from "./tour-tooltip";
 
-const buildSteps = (narrow: boolean, layout: { showFormattingToolbar: boolean; singleDocumentMode: boolean }) =>
-  stopsForPlatform(TOUR_STOPS, detectPlatform(), layout).map((stop) => ({
-  target: stop.target,
-  title: stop.title,
-  content: stop.content,
-  // Open the stop's panel (if any) before the step looks for its target.
-  before: async () => stageStop(stop),
-  placement: placementFor(stop, narrow),
-  // The tour is a guided look, not a gate: the switcher stays usable under the spotlight.
-  blockTargetInteraction: false,
-}));
+const buildSteps = (narrow: boolean, appearance: TourAppearance) =>
+  stopsForPlatform(TOUR_STOPS, detectPlatform(), appearance).map((stop) => ({
+    target: stop.target,
+    title: stop.title,
+    content: stop.content,
+    // Open the stop's panel (if any) before the step looks for its target.
+    before: async () => stageStop(stop),
+    placement: placementFor(stop, narrow),
+    // The tour is a guided look, not a gate: the switcher stays usable under the spotlight.
+    blockTargetInteraction: false,
+  }));
 
 /**
  * The tooltip held focus while the tour ran, so when it goes the page would be left with none.
@@ -47,8 +47,7 @@ interface TourRunnerProps {
 export default function TourRunner({ onEnd }: TourRunnerProps) {
   // Fixed for the run: resizing mid-tour would only make the tooltip jump.
   const [steps] = useState(() => {
-    const { showFormattingToolbar, singleDocumentMode } = useSettingsStore.getState().settings.appearance;
-    return buildSteps(isNarrowViewport(), { showFormattingToolbar, singleDocumentMode });
+    return buildSteps(isNarrowViewport(), useSettingsStore.getState().settings.appearance);
   });
   const [scrollDuration] = useState(scrollDurationFor);
 

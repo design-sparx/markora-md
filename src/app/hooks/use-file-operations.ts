@@ -4,7 +4,7 @@ import { getDocumentExportName } from "../../features/document/document-names";
 import type { FileAdapter } from "../../platform/files/types";
 import { useSettingsStore } from "../../features/settings/settings-store";
 import { useDocumentStore } from "../../store/document";
-import { replacingCurrentDocument } from "../single-document";
+import { replacingCurrentDocument, takeFirstOnly } from "../single-document";
 
 /**
  * Open, save, save-as and import for the active document, routed through the
@@ -32,13 +32,11 @@ export function useFileOperations(fileAdapter: FileAdapter) {
 
       // One document at a time: take the first file and say how many were left.
       if (useSettingsStore.getState().settings.appearance.singleDocumentMode) {
-        const [first, ...skipped] = files;
+        const { first, announceSkipped } = takeFirstOnly(files, (file) => file.name);
         replacingCurrentDocument(() =>
           openDocument({ content: first.content, filePath: first.path, isDirty: false, handle: first.handle }),
         );
-        if (skipped.length > 0) {
-          toast(`Single-document mode: opened ${first.name}, skipped ${skipped.length} other${skipped.length === 1 ? "" : "s"}`);
-        }
+        announceSkipped();
         return;
       }
 

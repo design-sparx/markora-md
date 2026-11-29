@@ -1,3 +1,4 @@
+import { toast } from "sonner";
 import { useDocumentStore } from "../store/document";
 import { useSettingsStore } from "../features/settings/settings-store";
 
@@ -30,4 +31,19 @@ export function replacingCurrentDocument(open: () => void): void {
   selectProject(previousProjectId);
   closeDocument(previousId);
   selectProject(activeProjectId);
+}
+
+/**
+ * Several files arrived but only one document fits: take the first and leave the rest.
+ * Call `announceSkipped` once the first is open, so the toast never claims a file that failed to open.
+ */
+export function takeFirstOnly<T>(items: T[], nameOf: (item: T) => string) {
+  const [first, ...skipped] = items;
+  const announceSkipped = () => {
+    if (skipped.length === 0) return;
+    toast(
+      `Single-document mode: opened ${nameOf(first)}, skipped ${skipped.length} other${skipped.length === 1 ? "" : "s"}`,
+    );
+  };
+  return { first, announceSkipped };
 }

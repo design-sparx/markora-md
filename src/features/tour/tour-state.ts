@@ -56,11 +56,14 @@ export const TOUR_STOPS: TourStop[] = [
   },
 ];
 
+/** The appearance settings that decide which stops are shown. The whole appearance object can be passed. */
+export type TourAppearance = Pick<MarkoraSettings["appearance"], "showFormattingToolbar" | "singleDocumentMode">;
+
 /** The stops that apply on a platform, in order, without any that point at chrome the user has hidden. */
 export function stopsForPlatform(
   stops: TourStop[],
   platform: MarkoraPlatform,
-  layout: { showFormattingToolbar?: boolean; singleDocumentMode?: boolean } = {},
+  layout: Partial<TourAppearance> = {},
 ): TourStop[] {
   return stops.filter(
     (stop) =>

@@ -2,16 +2,42 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useWorkspaceState } from "../../../features/workspace/workspace-state";
+import { createDefaultSettings } from "../../../features/settings/settings-schema";
+import { useSettingsStore } from "../../../features/settings/settings-store";
 
-const joyrideProps = vi.hoisted(() => ({ options: undefined as unknown }));
+const joyrideProps = vi.hoisted(() => ({ options: undefined as unknown, steps: [] as Array<{ target: string }> }));
 vi.mock("react-joyride", () => ({
-  Joyride: (props: { options: unknown }) => {
+  Joyride: (props: { options: unknown; steps: Array<{ target: string }> }) => {
     joyrideProps.options = props.options;
+    joyrideProps.steps = props.steps;
     return null;
   },
 }));
 
 import TourRunner from "./tour-runner";
+
+describe("TourRunner steps", () => {
+  const toolbarTarget = '[data-tour="formatting-bar"]';
+  const withToolbar = (showFormattingToolbar: boolean) => {
+    const settings = createDefaultSettings();
+    settings.appearance.showFormattingToolbar = showFormattingToolbar;
+    useSettingsStore.setState({ settings });
+  };
+
+  it("points at the formatting toolbar while it is shown", () => {
+    withToolbar(true);
+    render(<TourRunner onEnd={vi.fn()} />);
+
+    expect(joyrideProps.steps.map((step) => step.target)).toContain(toolbarTarget);
+  });
+
+  it("leaves that stop out while the toolbar is hidden, so nothing spotlights an empty spot", () => {
+    withToolbar(false);
+    render(<TourRunner onEnd={vi.fn()} />);
+
+    expect(joyrideProps.steps.map((step) => step.target)).not.toContain(toolbarTarget);
+  });
+});
 
 describe("TourRunner layout", () => {
   beforeEach(() => useWorkspaceState.setState({ showOutline: false }));

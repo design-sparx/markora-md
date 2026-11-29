@@ -295,6 +295,10 @@ export default function App() {
         updateAppearance({ showStatusBar: !settings.appearance.showStatusBar });
         void persistCurrentSettings();
       },
+      onToggleFormattingToolbar: () => {
+        updateAppearance({ showFormattingToolbar: !settings.appearance.showFormattingToolbar });
+        void persistCurrentSettings();
+      },
       onToggleWordWrap: () => {
         updateEditor({ wordWrap: !settings.editor.wordWrap });
         void persistCurrentSettings();
@@ -458,7 +462,7 @@ export default function App() {
         // Settings and Focus hide the header, which is also the desktop title bar, so keep a slim one to move,
         // maximise and close the window by.
         header={activeScreen === "workspace" && !focusActive ? header : <WindowDragStrip />}
-        toolbar={activeScreen === "workspace" && hasOpenDocuments && !focusActive ? <FormattingBar disabled={viewMode === "read"} /> : null}
+        toolbar={activeScreen === "workspace" && hasOpenDocuments && !focusActive && settings.appearance.showFormattingToolbar ? <FormattingBar disabled={viewMode === "read"} /> : null}
         workspace={workspace}
         statusBar={settings.appearance.showStatusBar && activeScreen === "workspace" && hasOpenDocuments && !focusActive ? statusBar : null}
       />

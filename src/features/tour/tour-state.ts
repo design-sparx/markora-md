@@ -10,6 +10,8 @@ export interface TourStop {
   platforms?: MarkoraPlatform[];
   /** A panel that must be open for this stop; the Tour opens it and restores the layout afterwards. */
   panel?: "outline";
+  /** Set for a stop that points at the formatting toolbar, so it is left out while the toolbar is hidden. */
+  needsFormattingToolbar?: boolean;
 }
 
 export const TOUR_STOPS: TourStop[] = [
@@ -24,6 +26,7 @@ export const TOUR_STOPS: TourStop[] = [
     title: "Format without memorising markdown",
     content:
       "Use these buttons to add headings, lists, links and more. You can also type / in the editor to open a menu of blocks.",
+    needsFormattingToolbar: true,
   },
   {
     target: '[data-tour="command-palette"]',
@@ -50,9 +53,17 @@ export const TOUR_STOPS: TourStop[] = [
   },
 ];
 
-/** The stops that apply on a platform, in order. */
-export function stopsForPlatform(stops: TourStop[], platform: MarkoraPlatform): TourStop[] {
-  return stops.filter((stop) => !stop.platforms || stop.platforms.includes(platform));
+/** The stops that apply on a platform, in order, without any that point at chrome the user has hidden. */
+export function stopsForPlatform(
+  stops: TourStop[],
+  platform: MarkoraPlatform,
+  layout: { showFormattingToolbar: boolean } = { showFormattingToolbar: true },
+): TourStop[] {
+  return stops.filter(
+    (stop) =>
+      (!stop.platforms || stop.platforms.includes(platform)) &&
+      !(stop.needsFormattingToolbar && !layout.showFormattingToolbar),
+  );
 }
 
 export interface TourState {

@@ -33,6 +33,7 @@ function context(overrides: Partial<PaletteContext> = {}): PaletteContext {
       onOpenReleaseNotes: vi.fn(),
       onOpenAbout: vi.fn(),
       onToggleStatusBar: vi.fn(),
+      onToggleFormattingToolbar: vi.fn(),
       onToggleWordWrap: vi.fn(),
       onToggleLineNumbers: vi.fn(),
       onSetThemePreference: vi.fn(),
@@ -282,6 +283,16 @@ describe("view, theme, zoom and help commands", () => {
     expect(byId("view.line-numbers", ctx)?.checked).toBe(false);
   });
 
+  it("mirrors the formatting toolbar setting as a check and runs its toggle", () => {
+    const hidden = context({ appearance: { ...defaultSettings.appearance, showFormattingToolbar: false } });
+
+    expect(byId("view.formatting-toolbar", hidden)).toMatchObject({ label: "Formatting Toolbar", checked: false });
+    expect(byId("view.formatting-toolbar")?.checked).toBe(true);
+
+    byId("view.formatting-toolbar", hidden)?.run();
+    expect(hidden.handlers.onToggleFormattingToolbar).toHaveBeenCalledTimes(1);
+  });
+
   it("runs the toggle handlers", () => {
     const ctx = context();
 
@@ -321,7 +332,7 @@ describe("view, theme, zoom and help commands", () => {
     for (const id of ["view.theme.dark", "view.color-scheme.sepia", "view.zoom-in", "help.docs", "help.report-issue", "help.star", "help.releases", "help.tour", "app.palette"]) {
       expect(byId(id, ctx)?.enabled).toBe(true);
     }
-    for (const id of ["view.status-bar", "view.word-wrap", "view.line-numbers"]) {
+    for (const id of ["view.status-bar", "view.formatting-toolbar", "view.word-wrap", "view.line-numbers"]) {
       expect(byId(id, ctx)?.enabled).toBe(false);
     }
   });

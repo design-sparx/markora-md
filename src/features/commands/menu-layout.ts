@@ -86,6 +86,7 @@ export const MENU_LAYOUT: MenuDefinition[] = [
       command("view.focus"),
       separator,
       command("view.outline"),
+      command("view.formatting-toolbar"),
       command("view.status-bar"),
       separator,
       submenu("Theme", [

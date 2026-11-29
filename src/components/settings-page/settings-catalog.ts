@@ -73,6 +73,13 @@ export const SETTINGS_CATALOG: SettingDefinition[] = [
     label: "Show footer metrics",
     keywords: ["status bar", "word count", "footer"],
   }),
+  field("appearance", "showFormattingToolbar", {
+    id: "formattingToolbar",
+    section: "appearance",
+    label: "Show formatting toolbar",
+    description: "The row of buttons for bold, lists, links and more. Also in the View menu.",
+    keywords: ["toolbar", "buttons", "markdown", "minimal", "hide", "bold"],
+  }),
   field("appearance", "editorFontSize", {
     id: "fontSize",
     section: "writing",

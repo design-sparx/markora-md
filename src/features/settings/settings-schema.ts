@@ -10,6 +10,8 @@ export interface AppearanceSettings {
   previewFontScale: number;
   editorLineHeight: number;
   showStatusBar: boolean;
+  /** The row of formatting buttons under the title bar. */
+  showFormattingToolbar: boolean;
 }
 
 export interface EditorSettings {
@@ -87,6 +89,7 @@ export const defaultSettings: MarkoraSettings = {
     previewFontScale: 1,
     editorLineHeight: 1.7,
     showStatusBar: true,
+    showFormattingToolbar: true,
   },
   editor: {
     wordWrap: true,

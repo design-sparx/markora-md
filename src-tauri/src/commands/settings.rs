@@ -40,6 +40,13 @@ pub struct AppearanceSettings {
     // Unitless multiplier, e.g. 1.6.
     pub editor_line_height: f32,
     pub show_status_bar: bool,
+    // The formatting toolbar row. Files from before this setting lack it: shown.
+    #[serde(default = "default_show_formatting_toolbar")]
+    pub show_formatting_toolbar: bool,
+}
+
+fn default_show_formatting_toolbar() -> bool {
+    true
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
@@ -148,6 +155,7 @@ pub fn default_settings() -> MarkoraSettings {
             preview_font_scale: 1.0,
             editor_line_height: 1.7,
             show_status_bar: true,
+            show_formatting_toolbar: default_show_formatting_toolbar(),
         },
         editor: EditorSettings {
             word_wrap: true,
@@ -412,6 +420,42 @@ mod tests {
         let settings = load_settings_from_dir(&temp_dir).unwrap();
 
         assert!(settings.updates.check_automatically);
+
+        fs::remove_dir_all(temp_dir).ok();
+    }
+
+    #[test]
+    fn legacy_settings_file_without_formatting_toolbar_shows_it() {
+        let temp_dir = temp_settings_dir();
+        let legacy = r##"{
+  "appearance": { "theme": "system", "editorFontSize": 16, "previewFontScale": 1.0,
+                  "editorLineHeight": 1.7, "showStatusBar": true },
+  "editor": { "wordWrap": true, "lineNumbers": false, "highlightActiveLine": true },
+  "preview": { "syncScroll": true, "openLinksExternally": true, "contentWidth": "normal" },
+  "files": { "autosave": false, "restorePreviousSession": false, "confirmOnUnsavedClose": true },
+  "authoring": { "newDocumentTemplate": "# Legacy" }
+}"##;
+        fs::write(settings_file_path(&temp_dir), legacy).unwrap();
+
+        let settings = load_settings_from_dir(&temp_dir).unwrap();
+
+        assert!(settings.appearance.show_formatting_toolbar);
+
+        fs::remove_dir_all(temp_dir).ok();
+    }
+
+    #[test]
+    fn hiding_the_formatting_toolbar_round_trips_and_reset_restores_it() {
+        let temp_dir = temp_settings_dir();
+        let mut settings = default_settings();
+        settings.appearance.show_formatting_toolbar = false;
+        save_settings_to_dir(&temp_dir, &settings).unwrap();
+
+        let reloaded = load_settings_from_dir(&temp_dir).unwrap();
+        assert!(!reloaded.appearance.show_formatting_toolbar);
+
+        let reset = reset_settings_in_dir(&temp_dir).unwrap();
+        assert!(reset.appearance.show_formatting_toolbar);
 
         fs::remove_dir_all(temp_dir).ok();
     }

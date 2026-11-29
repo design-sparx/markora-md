@@ -168,6 +168,13 @@ describe("normalizeSettings", () => {
     expect(result.preview.contentWidth).toBe("normal");
   });
 
+  it("shows the formatting toolbar by default, and keeps a saved choice to hide it", () => {
+    expect(defaultSettings.appearance.showFormattingToolbar).toBe(true);
+    expect(normalizeSettings({ appearance: {} }).appearance.showFormattingToolbar).toBe(true);
+    expect(normalizeSettings({ appearance: { showFormattingToolbar: false } }).appearance.showFormattingToolbar).toBe(false);
+    expect(normalizeSettings({ appearance: { showFormattingToolbar: "no" } }).appearance.showFormattingToolbar).toBe(true);
+  });
+
   it("clamps out-of-range numbers", () => {
     const result = normalizeSettings({
       appearance: { editorFontSize: 400, editorLineHeight: 0.2, previewFontScale: 9 },

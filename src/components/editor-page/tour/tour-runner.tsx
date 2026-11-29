@@ -9,10 +9,12 @@ import {
   stageStop,
 } from "../../../features/tour/tour-layout";
 import { detectPlatform } from "../../../platform/runtime";
+import { useSettingsStore } from "../../../features/settings/settings-store";
 import { isTourEnded, stopsForPlatform, TOUR_STOPS, type TourEvent } from "../../../features/tour/tour-state";
 import { TourTooltip } from "./tour-tooltip";
 
-const buildSteps = (narrow: boolean) => stopsForPlatform(TOUR_STOPS, detectPlatform()).map((stop) => ({
+const buildSteps = (narrow: boolean, showFormattingToolbar: boolean) =>
+  stopsForPlatform(TOUR_STOPS, detectPlatform(), { showFormattingToolbar }).map((stop) => ({
   target: stop.target,
   title: stop.title,
   content: stop.content,
@@ -44,7 +46,9 @@ interface TourRunnerProps {
 /** Runs the Tour with react-joyride. Loaded lazily by `Tour`; keep joyride imports in here. */
 export default function TourRunner({ onEnd }: TourRunnerProps) {
   // Fixed for the run: resizing mid-tour would only make the tooltip jump.
-  const [steps] = useState(() => buildSteps(isNarrowViewport()));
+  const [steps] = useState(() =>
+    buildSteps(isNarrowViewport(), useSettingsStore.getState().settings.appearance.showFormattingToolbar),
+  );
   const [scrollDuration] = useState(scrollDurationFor);
 
   // Put the user's panel layout back however the tour ends: finish, skip or close (which unmounts us).

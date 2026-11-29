@@ -97,4 +97,13 @@ describe("stopsForPlatform", () => {
     expect(stopsForPlatform(stops, "desktop").map((s) => s.target)).toEqual(["a", "b"]);
     expect(stopsForPlatform(stops, "web").map((s) => s.target)).toEqual(["a", "c"]);
   });
+
+  it("drops the formatting toolbar stop while the toolbar is hidden, and keeps every other stop", () => {
+    const withToolbar = TOUR_STOPS.map((s) => s.target);
+    const without = stopsForPlatform(TOUR_STOPS, "desktop", { showFormattingToolbar: false }).map((s) => s.target);
+
+    expect(without).not.toContain('[data-tour="formatting-bar"]');
+    expect(without).toEqual(withToolbar.filter((target) => target !== '[data-tour="formatting-bar"]'));
+    expect(stopsForPlatform(TOUR_STOPS, "desktop").map((s) => s.target)).toContain('[data-tour="formatting-bar"]');
+  });
 });

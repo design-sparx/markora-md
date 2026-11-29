@@ -12,6 +12,8 @@ import { findExtensions } from "../../../features/editor/find-replace";
 import { markoraEditorTheme } from "../../../features/editor/editor-theme";
 import { createEditorSettingsExtensions } from "../../../features/editor/editor-settings-extensions";
 import { liveExtension } from "../../../features/editor/live/live-extension";
+import { type ImageSource, resolveImageSource } from "../../../features/editor/live/image-source";
+import { getImageAdapter } from "../../../platform/images";
 import { focusDimming } from "../../../features/editor/focus/focus-dimming";
 import { applySectionMove } from "../../../features/outline/apply-section-move";
 import { applyMarkdownToolbarAction, type MarkdownToolbarAction } from "../../../features/editor/markdown-toolbar-actions";
@@ -60,6 +62,14 @@ interface InlineMenuState {
     top: number;
     left: number;
   };
+}
+
+/** Relative images resolve against the folder of the document that is open when the line is drawn. */
+function resolveImage(src: string): ImageSource {
+  return resolveImageSource(src, {
+    documentPath: useDocumentStore.getState().filePath,
+    localFileUrl: (path) => getImageAdapter().localFileUrl(path),
+  });
 }
 
 export function EditorPane({ theme, live = false, focusDim = false }: EditorPaneProps) {
@@ -236,7 +246,7 @@ export function EditorPane({ theme, live = false, focusDim = false }: EditorPane
           ]),
         ),
         ...markoraEditorTheme,
-        liveCompartment.of(appliedLiveMode.current ? liveExtension({ onOpenLink }) : []),
+        liveCompartment.of(appliedLiveMode.current ? liveExtension({ onOpenLink, resolveImage }) : []),
         focusCompartment.of(appliedFocusDim.current ? focusDimming() : []),
         slashAriaCompartment.of([]),
         // Last, so user settings win over the theme where both style the same thing.
@@ -280,7 +290,7 @@ export function EditorPane({ theme, live = false, focusDim = false }: EditorPane
     if (appliedLiveMode.current === liveMode) return;
     appliedLiveMode.current = liveMode;
     viewRef.current?.dispatch({
-      effects: liveCompartment.reconfigure(liveMode ? liveExtension({ onOpenLink }) : []),
+      effects: liveCompartment.reconfigure(liveMode ? liveExtension({ onOpenLink, resolveImage }) : []),
     });
   }, [liveCompartment, liveMode, onOpenLink]);
 

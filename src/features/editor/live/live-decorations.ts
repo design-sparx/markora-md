@@ -3,6 +3,7 @@ import { syntaxTree } from "@codemirror/language";
 import { Decoration, type DecorationSet, type WidgetType } from "@codemirror/view";
 import type { SyntaxNodeRef } from "@lezer/common";
 import { blockHandlers } from "./block-handlers";
+import { imageHandlers, type ResolveImage } from "./image-handlers";
 import { inlineHandlers } from "./inline-handlers";
 
 /*
@@ -34,14 +35,25 @@ export interface LiveContext {
   mark(from: number, to: number, className: string, attributes?: Record<string, string>): void;
   /** Draws a widget at `pos` unless its line is revealed. It adds to the text and never replaces it. */
   widget(pos: number, widget: WidgetType): void;
+  /** Draws a widget in place of `from..to` (one line) unless its line is revealed. The text stays in the document. */
+  replace(from: number, to: number, widget: WidgetType): void;
 }
 
 /** Return `false` to skip the node's children (used by code blocks, whose content is not markdown). */
 export type LiveNodeHandler = (node: SyntaxNodeRef, context: LiveContext) => boolean | void;
 export type LiveHandlers = Readonly<Record<string, LiveNodeHandler>>;
 
+export interface LiveHandlerOptions {
+  /** Where an image's source loads from. Without it only http(s) and data images show; relative paths read as missing. */
+  resolveImage?: ResolveImage;
+}
+
 /** Every handler Live mode runs. Extend this with further records. */
-export const liveHandlers: LiveHandlers = { ...blockHandlers, ...inlineHandlers };
+export function createLiveHandlers({ resolveImage }: LiveHandlerOptions = {}): LiveHandlers {
+  return { ...blockHandlers, ...inlineHandlers, ...imageHandlers(resolveImage) };
+}
+
+export const liveHandlers: LiveHandlers = createLiveHandlers();
 
 const hiddenDecoration = Decoration.replace({});
 
@@ -91,6 +103,10 @@ export function buildLiveDecorations(
       widget(pos, widget) {
         if (isRevealed(pos)) return;
         decorations.push(Decoration.widget({ widget, side: -1 }).range(pos));
+      },
+      replace(from, to, widget) {
+        if (to <= from || isRevealed(from)) return;
+        decorations.push(Decoration.replace({ widget }).range(from, to));
       },
     };
 

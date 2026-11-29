@@ -1,13 +1,17 @@
 import { syntaxTree } from "@codemirror/language";
 import type { Extension } from "@codemirror/state";
 import { type DecorationSet, EditorView, ViewPlugin, type ViewUpdate } from "@codemirror/view";
-import { buildLiveDecorations, type LiveHandlers, liveHandlers } from "./live-decorations";
+import { buildLiveDecorations, createLiveHandlers, type LiveHandlers } from "./live-decorations";
+import type { ResolveImage } from "./image-handlers";
+import { FRAME_HEIGHT_PX } from "./image-preview";
 import { LIVE_HREF } from "./inline-handlers";
 
 export interface LiveOptions {
   handlers?: LiveHandlers;
   /** Called with a link's destination when it is Ctrl/Cmd+clicked. Plain clicks never call it. */
   onOpenLink?: (href: string) => void;
+  /** Decides what an image's source loads from; see `resolveImageSource`. Ignored when `handlers` is given. */
+  resolveImage?: ResolveImage;
 }
 
 /**
@@ -16,13 +20,14 @@ export interface LiveOptions {
  * Show syntax off (the editor keeps it in a Compartment). Rendering never changes the document; the
  * only edit Live mode makes is a task checkbox toggle, as an ordinary undoable transaction.
  */
-export function liveExtension({ handlers = liveHandlers, onOpenLink }: LiveOptions = {}): Extension {
+export function liveExtension({ handlers, onOpenLink, resolveImage }: LiveOptions = {}): Extension {
+  const nodeHandlers = handlers ?? createLiveHandlers({ resolveImage });
   const plugin = ViewPlugin.fromClass(
     class {
       decorations: DecorationSet;
 
       constructor(view: EditorView) {
-        this.decorations = decorate(view, handlers);
+        this.decorations = decorate(view, nodeHandlers);
       }
 
       update(update: ViewUpdate) {
@@ -33,7 +38,7 @@ export function liveExtension({ handlers = liveHandlers, onOpenLink }: LiveOptio
           update.viewportChanged ||
           syntaxTree(update.startState) !== syntaxTree(update.state)
         ) {
-          this.decorations = decorate(update.view, handlers);
+          this.decorations = decorate(update.view, nodeHandlers);
         }
       }
     },
@@ -120,6 +125,28 @@ const liveTheme = EditorView.baseTheme({
     backgroundColor: "color-mix(in oklab, var(--muted) 70%, transparent)",
   },
   ".cm-live-link": { color: "var(--primary)", textDecoration: "underline" },
+  ".cm-live-image": {
+    display: "inline-block",
+    verticalAlign: "top",
+    boxSizing: "border-box",
+    width: "min(100%, 24rem)",
+    height: `${FRAME_HEIGHT_PX}px`,
+    borderRadius: "6px",
+    overflow: "hidden",
+    backgroundColor: "color-mix(in oklab, var(--muted) 70%, transparent)",
+    cursor: "text",
+  },
+  ".cm-live-image img": { width: "100%", height: "100%", objectFit: "contain", opacity: "0" },
+  ".cm-live-image-loaded img": { opacity: "1" },
+  ".cm-live-image-missing": {
+    display: "inline-flex",
+    alignItems: "center",
+    justifyContent: "center",
+    padding: "0 1em",
+    color: "var(--muted-foreground)",
+    border: "1px dashed var(--border)",
+    fontSize: "0.9em",
+  },
   ".cm-live-task-marker": { color: "transparent", fontSize: "0.01em" },
   ".cm-live-checkbox": { margin: "0 0.45em 0 0", verticalAlign: "middle", cursor: "pointer", accentColor: "var(--primary)" },
 });

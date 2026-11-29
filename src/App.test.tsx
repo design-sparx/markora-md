@@ -193,6 +193,9 @@ vi.mock("./components/editor-page/top-bar", () => ({
         <button type="button" onClick={run("view.word-wrap")}>
           toggle-word-wrap
         </button>
+        <button type="button" onClick={run("view.formatting-toolbar")}>
+          toggle-formatting-toolbar
+        </button>
         <button type="button" onClick={run("view.zoom-in")}>
           zoom-in
         </button>
@@ -686,6 +689,40 @@ describe("App", () => {
         }),
       ),
     );
+  });
+
+  it("hides and restores the formatting toolbar from the View menu command, and saves each choice", async () => {
+    const user = userEvent.setup();
+
+    render(<App />);
+    expect(screen.getByTestId("formatting-bar")).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "toggle-formatting-toolbar" }));
+
+    expect(screen.queryByTestId("formatting-bar")).not.toBeInTheDocument();
+    expect(useSettingsStore.getState().settings.appearance.showFormattingToolbar).toBe(false);
+    await waitFor(() =>
+      expect(invokeMock).toHaveBeenCalledWith(
+        "save_settings",
+        expect.objectContaining({
+          settings: expect.objectContaining({ appearance: expect.objectContaining({ showFormattingToolbar: false }) }),
+        }),
+      ),
+    );
+
+    await user.click(screen.getByRole("button", { name: "toggle-formatting-toolbar" }));
+
+    expect(screen.getByTestId("formatting-bar")).toBeInTheDocument();
+  });
+
+  it("hides the formatting toolbar from the Settings switch too", async () => {
+    const user = userEvent.setup();
+
+    render(<App />);
+    await user.click(screen.getByRole("button", { name: "open-settings" }));
+    await user.click(screen.getByLabelText("Show formatting toolbar"));
+
+    expect(useSettingsStore.getState().settings.appearance.showFormattingToolbar).toBe(false);
   });
 
   it("zooms the editor and the preview together from the View menu command and saves it", async () => {

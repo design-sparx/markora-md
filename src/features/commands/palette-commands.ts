@@ -53,6 +53,7 @@ export interface PaletteHandlers {
   onOpenReleaseNotes: () => void;
   onOpenAbout: () => void;
   onToggleStatusBar: () => void;
+  onToggleFormattingToolbar: () => void;
   onToggleWordWrap: () => void;
   onToggleLineNumbers: () => void;
   onSetThemePreference: (preference: ThemePreference) => void;
@@ -211,6 +212,7 @@ export function buildAppCommands({
       checked: showOutline,
     },
     { ...withDocument({ id: "view.status-bar", label: "Status Bar", group: "View", keywords: ["footer", "word count"], run: handlers.onToggleStatusBar }), checked: appearance.showStatusBar },
+    { ...withDocument({ id: "view.formatting-toolbar", label: "Formatting Toolbar", group: "View", keywords: ["buttons", "bold", "markdown toolbar", "minimal", "hide"], run: handlers.onToggleFormattingToolbar }), checked: appearance.showFormattingToolbar },
     always({ id: "view.theme", label: "Toggle Light/Dark Theme", group: "View", keywords: ["appearance", "dark mode", "light mode"], run: handlers.onToggleTheme }),
     ...THEME_OPTIONS.map(({ value, label, keywords }) => ({
       ...always({ id: `view.theme.${value}`, label: `Theme: ${label}`, group: "View" as const, keywords: ["appearance", ...keywords], run: () => handlers.onSetThemePreference(value) }),

@@ -195,6 +195,14 @@ export function renderControl(
           onCheckedChange={(showStatusBar) => setAppearance({ showStatusBar })}
         />
       );
+    case "formattingToolbar":
+      return (
+        <Switch
+          id="setting-formattingToolbar"
+          checked={appearance.showFormattingToolbar}
+          onCheckedChange={(showFormattingToolbar) => setAppearance({ showFormattingToolbar })}
+        />
+      );
     case "fontSize":
       return (
         <FontSizeStepper

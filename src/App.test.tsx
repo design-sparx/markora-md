@@ -198,6 +198,12 @@ vi.mock("./components/editor-page/top-bar", () => ({
         <button type="button" onClick={run("view.formatting-toolbar")}>
           toggle-formatting-toolbar
         </button>
+        <button type="button" onClick={run("file.new")}>
+          new-from-menu
+        </button>
+        <button type="button" onClick={run("file.open")}>
+          open-from-menu
+        </button>
         <button type="button" onClick={run("view.tabs")}>
           toggle-tabs
         </button>
@@ -777,6 +783,127 @@ describe("App", () => {
     await user.click(screen.getByLabelText("Single-document mode"));
 
     expect(useSettingsStore.getState().settings.appearance.singleDocumentMode).toBe(true);
+  });
+
+  describe("in single-document mode", () => {
+    function startWithOneDocument(isDirty: boolean) {
+      const settings = createSeenSettings();
+      settings.appearance.singleDocumentMode = true;
+      useSettingsStore.setState({ settings });
+      // Hydration loads settings from the backend, so it has to hand back the mode too.
+      invokeMock.mockImplementation(async (command: string) => (command === "load_settings" ? settings : undefined));
+      useDocumentStore.setState({
+        openDocuments: [{ id: "document-2", content: "# Current", filePath: "D:\notes\current.md", isDirty }],
+        activeDocumentId: "document-2",
+        content: "# Current",
+        filePath: "D:\notes\current.md",
+        isDirty,
+      });
+    }
+
+    const openDocs = () => useDocumentStore.getState().openDocuments;
+
+    it("replaces a clean document with a new one and no prompt", async () => {
+      const user = userEvent.setup();
+      startWithOneDocument(false);
+
+      render(<App />);
+      await user.click(screen.getByRole("button", { name: "new-from-menu" }));
+
+      expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
+      expect(openDocs()).toHaveLength(1);
+      expect(openDocs()[0].id).not.toBe("document-2");
+    });
+
+    it("replaces a clean document with the opened file and no prompt", async () => {
+      const user = userEvent.setup();
+      startWithOneDocument(false);
+      openMock.mockResolvedValue("D:\notes\other.md");
+      readFileMock.mockResolvedValue("# Other");
+
+      render(<App />);
+      await user.click(screen.getByRole("button", { name: "open-from-menu" }));
+
+      await waitFor(() => expect(useDocumentStore.getState().content).toBe("# Other"));
+      expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
+      expect(openDocs()).toHaveLength(1);
+      expect(openDocs()[0].filePath).toBe("D:\notes\other.md");
+    });
+
+    it("keeps an unsaved document when the prompt before New is cancelled", async () => {
+      const user = userEvent.setup();
+      startWithOneDocument(true);
+
+      render(<App />);
+      await user.click(screen.getByRole("button", { name: "new-from-menu" }));
+      expect(screen.getByRole("alertdialog")).toBeInTheDocument();
+      await user.click(screen.getByRole("button", { name: "Cancel" }));
+
+      expect(openDocs()).toHaveLength(1);
+      expect(openDocs()[0].id).toBe("document-2");
+      expect(useDocumentStore.getState().isDirty).toBe(true);
+    });
+
+    it("asks before the file picker and does not open one when cancelled", async () => {
+      const user = userEvent.setup();
+      startWithOneDocument(true);
+
+      render(<App />);
+      await user.click(screen.getByRole("button", { name: "open-from-menu" }));
+      await user.click(screen.getByRole("button", { name: "Cancel" }));
+
+      expect(openMock).not.toHaveBeenCalled();
+      expect(openDocs()[0].id).toBe("document-2");
+    });
+
+    it("replaces an unsaved document when the user discards it", async () => {
+      const user = userEvent.setup();
+      startWithOneDocument(true);
+
+      render(<App />);
+      await user.click(screen.getByRole("button", { name: "new-from-menu" }));
+      await user.click(screen.getByRole("button", { name: "Discard" }));
+
+      expect(writeFileMock).not.toHaveBeenCalled();
+      expect(openDocs()).toHaveLength(1);
+      expect(openDocs()[0].id).not.toBe("document-2");
+    });
+
+    it("saves an unsaved document, then replaces it", async () => {
+      const user = userEvent.setup();
+      startWithOneDocument(true);
+
+      render(<App />);
+      await user.click(screen.getByRole("button", { name: "new-from-menu" }));
+      await user.click(screen.getByRole("button", { name: "Save" }));
+
+      await waitFor(() => expect(openDocs()[0].id).not.toBe("document-2"));
+      expect(writeFileMock).toHaveBeenCalledWith("D:\notes\current.md", "# Current");
+      expect(openDocs()).toHaveLength(1);
+    });
+
+    it("keeps the document when Save is cancelled in the save dialog", async () => {
+      const user = userEvent.setup();
+      startWithOneDocument(true);
+      useDocumentStore.setState({ filePath: null, openDocuments: [{ id: "document-2", content: "# Current", filePath: null, isDirty: true }] });
+      saveMock.mockResolvedValue(null);
+
+      render(<App />);
+      await user.click(screen.getByRole("button", { name: "new-from-menu" }));
+      await user.click(screen.getByRole("button", { name: "Save" }));
+
+      await waitFor(() => expect(saveMock).toHaveBeenCalled());
+      expect(openDocs()[0].id).toBe("document-2");
+    });
+  });
+
+  it("adds a tab for New when single-document mode is off", async () => {
+    const user = userEvent.setup();
+
+    render(<App />);
+    await user.click(screen.getByRole("button", { name: "new-from-menu" }));
+
+    expect(useDocumentStore.getState().openDocuments).toHaveLength(3);
   });
 
   it("zooms the editor and the preview together from the View menu command and saves it", async () => {

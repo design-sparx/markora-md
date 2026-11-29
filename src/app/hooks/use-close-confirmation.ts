@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useDocumentStore } from "../../store/document";
 import { useSettingsStore } from "../../features/settings/settings-store";
 import { getWindowAdapter } from "../../platform/window";
@@ -7,6 +7,7 @@ export type PendingCloseRequest =
   | { type: "single"; documentId: string }
   | { type: "all" }
   | { type: "window" }
+  | { type: "replace" }
   | null;
 
 interface CloseConfirmationOptions {
@@ -17,7 +18,7 @@ interface CloseConfirmationOptions {
 /**
  * Closing tabs, or the whole window, with unsaved edits asks first (when the setting is on).
  * Components call `requestClose*`; the dialog reads `pendingCloseRequest` and calls
- * `confirmPendingClose` (discard), `saveAndClose` (window only) or `cancelPendingClose`.
+ * `confirmPendingClose` (discard), `saveAndClose` (window and replace) or `cancelPendingClose`.
  */
 export function useCloseConfirmation({ saveAll }: CloseConfirmationOptions) {
   const [pendingCloseRequest, setPendingCloseRequest] = useState<PendingCloseRequest>(null);
@@ -59,6 +60,31 @@ export function useCloseConfirmation({ saveAll }: CloseConfirmationOptions) {
     closeAllDocuments();
   }, [closeAllDocuments]);
 
+  // What to do once the user has answered the "replace" prompt. Held in a ref: it is a callback, not render state.
+  const pendingReplaceRef = useRef<(() => void | Promise<void>) | null>(null);
+
+  /**
+   * Runs `action` (an open or new that replaces the current document) in single-document mode, after the
+   * usual Save / Discard / Cancel prompt if the document has unsaved edits. Cancel drops `action` untouched.
+   * Outside the mode, or with nothing unsaved, it runs straight away.
+   */
+  const requestReplace = useCallback((action: () => void | Promise<void>) => {
+    const { settings } = useSettingsStore.getState();
+    const { isDirty, openDocuments } = useDocumentStore.getState();
+    if (
+      settings.appearance.singleDocumentMode &&
+      openDocuments.length > 0 &&
+      isDirty &&
+      settings.files.confirmOnUnsavedClose
+    ) {
+      pendingReplaceRef.current = action;
+      setPendingCloseRequest({ type: "replace" });
+      return;
+    }
+
+    void action();
+  }, []);
+
   const requestCloseCurrentTab = useCallback(() => {
     requestCloseTab(useDocumentStore.getState().activeDocumentId);
   }, [requestCloseTab]);
@@ -90,11 +116,20 @@ export function useCloseConfirmation({ saveAll }: CloseConfirmationOptions) {
   }, []);
 
   const cancelPendingClose = useCallback(() => {
+    pendingReplaceRef.current = null;
     setPendingCloseRequest(null);
   }, []);
 
   const confirmPendingClose = useCallback(() => {
     if (!pendingCloseRequest) {
+      return;
+    }
+
+    if (pendingCloseRequest.type === "replace") {
+      const action = pendingReplaceRef.current;
+      pendingReplaceRef.current = null;
+      setPendingCloseRequest(null);
+      void action?.();
       return;
     }
 
@@ -111,15 +146,22 @@ export function useCloseConfirmation({ saveAll }: CloseConfirmationOptions) {
 
   const saveAndClose = useCallback(async () => {
     // Drop the dialog first: saving a tab with no file opens a native Save As dialog of its own.
+    const replacing = pendingCloseRequest?.type === "replace";
+    const action = pendingReplaceRef.current;
+    pendingReplaceRef.current = null;
     setPendingCloseRequest(null);
-    if (await saveAll()) await getWindowAdapter().destroy();
-  }, [saveAll]);
+    if (!(await saveAll())) return;
+
+    if (replacing) await action?.();
+    else await getWindowAdapter().destroy();
+  }, [pendingCloseRequest, saveAll]);
 
   return {
     pendingCloseRequest,
     requestCloseTab,
     requestCloseAllTabs,
     requestCloseCurrentTab,
+    requestReplace,
     cancelPendingClose,
     confirmPendingClose,
     saveAndClose,

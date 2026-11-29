@@ -58,6 +58,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { getFileAdapter } from "./platform/files";
 import { getLinkAdapter } from "./platform/links";
 import { detectPlatform } from "./platform/runtime";
+import { replacingCurrentDocument } from "./app/single-document";
 import {
   GITHUB_DOCS_URL,
   GITHUB_RELEASES_URL,
@@ -118,6 +119,7 @@ export default function App() {
     requestCloseTab,
     requestCloseAllTabs,
     requestCloseCurrentTab,
+    requestReplace,
     cancelPendingClose,
     confirmPendingClose,
     saveAndClose,
@@ -135,8 +137,13 @@ export default function App() {
   useExternalOpen(fileAdapter, sessionRestored);
 
   const handleNew = useCallback(() => {
-    newDocument(useSettingsStore.getState().settings.authoring.newDocumentTemplate);
-  }, [newDocument]);
+    requestReplace(() =>
+      replacingCurrentDocument(() => newDocument(useSettingsStore.getState().settings.authoring.newDocumentTemplate)),
+    );
+  }, [newDocument, requestReplace]);
+
+  // Asks first (single-document mode, unsaved edits) so the file picker never opens for an Open that gets cancelled.
+  const handleOpenGuarded = useCallback(() => requestReplace(handleOpen), [handleOpen, requestReplace]);
 
   // Focus belongs to Write in an open document; anywhere else the shortcut and the command do nothing.
   const handleToggleFocus = useCallback(() => {
@@ -166,7 +173,7 @@ export default function App() {
     onZoom: handleZoom,
     onToggleFocus: handleToggleFocus,
     onNew: handleNew,
-    onOpen: handleOpen,
+    onOpen: handleOpenGuarded,
     onSave: handleSave,
     onSaveAs: handleSaveAs,
     // The palette acts on the workspace, so it is not offered from the settings screen.
@@ -275,7 +282,7 @@ export default function App() {
     update: { status: updateStatus, version: updateVersion },
     handlers: {
       onNew: handleNew,
-      onOpen: () => void handleOpen(),
+      onOpen: handleOpenGuarded,
       onSave: () => void handleSave(),
       onSaveAs: () => void handleSaveAs(),
       onCloseTab: requestCloseCurrentTab,
@@ -456,7 +463,7 @@ export default function App() {
       ) : (
         <EmptyWorkspaceState
           onNewDocument={handleNew}
-          onOpenFile={() => void handleOpen()}
+          onOpenFile={handleOpenGuarded}
           openFileLabel={fileAdapter.supportsFileImport() ? "Import files" : "Open file"}
         />
       )

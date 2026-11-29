@@ -33,7 +33,7 @@ interface AppDialogsProps {
   pendingCloseRequest: PendingCloseRequest;
   onCancelClose: () => void;
   onConfirmClose: () => void;
-  /** Saves everything, then closes the window. Only offered when the whole window is closing. */
+  /** Saves everything, then closes the window or carries on replacing the document. Only offered for those two. */
   onSaveAndClose: () => void;
   shortcutsOpen: boolean;
   onShortcutsOpenChange: (open: boolean) => void;
@@ -71,6 +71,7 @@ export function AppDialogs({
   ];
   const closingAll = pendingCloseRequest?.type === "all";
   const closingWindow = pendingCloseRequest?.type === "window";
+  const replacing = pendingCloseRequest?.type === "replace";
 
   return (
     <>
@@ -83,11 +84,13 @@ export function AppDialogs({
       >
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>{closingWindow ? "Save changes before closing?" : "Discard unsaved changes?"}</AlertDialogTitle>
+            <AlertDialogTitle>{closingWindow ? "Save changes before closing?" : replacing ? "Save changes before replacing?" : "Discard unsaved changes?"}</AlertDialogTitle>
             <AlertDialogDescription>
               {closingWindow
                 ? "Some open documents have unsaved edits. Save them before closing Markora?"
-                : closingAll
+                : replacing
+                  ? "This document has unsaved edits. Save them before it is replaced?"
+                  : closingAll
                   ? "Some open documents have unsaved edits. Discard them and close every tab?"
                   : "This document has unsaved edits. Discard them and close the tab?"}
             </AlertDialogDescription>
@@ -95,7 +98,9 @@ export function AppDialogs({
           <p className="text-sm text-muted-foreground">
             {closingWindow
               ? "Discarding closes Markora and removes any unsaved changes across your open documents."
-              : closingAll
+              : replacing
+                ? "Discarding replaces this document and removes its unsaved changes."
+                : closingAll
                 ? "Closing all tabs will remove any unsaved changes across your open documents."
                 : "Closing this tab will remove any unsaved changes in the current document."}
           </p>
@@ -112,7 +117,7 @@ export function AppDialogs({
             >
               Discard
             </AlertDialogAction>
-            {closingWindow ? (
+            {closingWindow || replacing ? (
               <AlertDialogAction
                 onClick={(event) => {
                   event.preventDefault();

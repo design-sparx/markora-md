@@ -135,7 +135,7 @@ export default function App() {
   useDocumentTitle();
   useAutosave({ save: handleAutosave, canSaveInPlace });
   const sessionRestored = useSessionRestore(fileAdapter, !isWeb);
-  useExternalOpen(fileAdapter, sessionRestored);
+  useExternalOpen(fileAdapter, sessionRestored, requestReplace);
 
   const handleNew = useCallback(() => {
     requestReplace(() =>

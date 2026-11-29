@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { useDocumentStore } from "../../store/document";
+import type { ZoomDirection } from "../../features/settings/zoom";
 
 interface ShortcutHandlers {
   onNew: () => void;
@@ -10,10 +11,20 @@ interface ShortcutHandlers {
   onCommandPalette?: () => void;
   /** Ctrl/Cmd+Shift+F. */
   onToggleFocus?: () => void;
+  /** Ctrl/Cmd+Plus, Minus, 0 and Ctrl/Cmd+wheel. */
+  onZoom?: (direction: ZoomDirection) => void;
 }
 
-/** Global Ctrl/Cmd shortcuts: N, O, S, Shift+S, K / Shift+P (command palette), Shift+F (Focus) and Ctrl+Tab / Ctrl+Shift+Tab tab cycling. */
-export function useKeyboardShortcuts({ onNew, onOpen, onSave, onSaveAs, onCommandPalette, onToggleFocus }: ShortcutHandlers) {
+/** The zoom direction for a key, or undefined. Plus is also reached as "=" (unshifted) and minus as "_" (shifted). */
+function zoomDirectionForKey(key: string): ZoomDirection | undefined {
+  if (key === "+" || key === "=") return "in";
+  if (key === "-" || key === "_") return "out";
+  if (key === "0") return "reset";
+  return undefined;
+}
+
+/** Global Ctrl/Cmd shortcuts: N, O, S, Shift+S, K / Shift+P (command palette), Shift+F (Focus), +/-/0 and wheel (zoom) and Ctrl+Tab / Ctrl+Shift+Tab tab cycling. */
+export function useKeyboardShortcuts({ onNew, onOpen, onSave, onSaveAs, onCommandPalette, onToggleFocus, onZoom }: ShortcutHandlers) {
   const selectDocument = useDocumentStore((state) => state.selectDocument);
 
   useEffect(() => {
@@ -21,6 +32,14 @@ export function useKeyboardShortcuts({ onNew, onOpen, onSave, onSaveAs, onComman
       // Support both Windows/Linux Ctrl shortcuts and macOS Command shortcuts.
       const mod = event.ctrlKey || event.metaKey;
       if (!mod) return;
+
+      const zoom = zoomDirectionForKey(event.key);
+      if (zoom) {
+        // Stop the webview's own page zoom, which would scale the chrome too.
+        event.preventDefault();
+        onZoom?.(zoom);
+        return;
+      }
 
       const key = event.key.toLowerCase();
       if ((key === "k" && !event.shiftKey) || (key === "p" && event.shiftKey)) {
@@ -65,7 +84,19 @@ export function useKeyboardShortcuts({ onNew, onOpen, onSave, onSaveAs, onComman
       }
     };
 
+    const onWheel = (event: WheelEvent) => {
+      if (!(event.ctrlKey || event.metaKey) || event.deltaY === 0) return;
+      // Ctrl+wheel (and trackpad pinch, which browsers report the same way) would otherwise zoom the whole page.
+      event.preventDefault();
+      onZoom?.(event.deltaY < 0 ? "in" : "out");
+    };
+
     window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [onCommandPalette, onNew, onOpen, onSave, onSaveAs, onToggleFocus, selectDocument]);
+    // Not passive: a passive listener cannot preventDefault.
+    window.addEventListener("wheel", onWheel, { passive: false });
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener("wheel", onWheel);
+    };
+  }, [onCommandPalette, onNew, onOpen, onSave, onSaveAs, onToggleFocus, onZoom, selectDocument]);
 }

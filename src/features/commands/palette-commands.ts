@@ -222,9 +222,9 @@ export function buildAppCommands({
     })),
     { ...withDocument({ id: "view.word-wrap", label: "Word Wrap", group: "View", keywords: ["wrap long lines"], run: handlers.onToggleWordWrap }), checked: editor.wordWrap },
     { ...withDocument({ id: "view.line-numbers", label: "Line Numbers", group: "View", keywords: ["gutter"], run: handlers.onToggleLineNumbers }), checked: editor.lineNumbers },
-    { ...always({ id: "view.zoom-in", label: "Zoom In", group: "View", keywords: ["bigger", "larger", "text size"], run: () => handlers.onZoom("in") }), enabled: canZoom(appearance, "in") },
-    { ...always({ id: "view.zoom-out", label: "Zoom Out", group: "View", keywords: ["smaller", "text size"], run: () => handlers.onZoom("out") }), enabled: canZoom(appearance, "out") },
-    { ...always({ id: "view.zoom-reset", label: "Reset Zoom", group: "View", keywords: ["actual size", "default size"], run: () => handlers.onZoom("reset") }), enabled: canZoom(appearance, "reset") },
+    { ...always({ id: "view.zoom-in", label: "Zoom In", group: "View", shortcut: `${modifier}++`, keywords: ["bigger", "larger", "text size"], run: () => handlers.onZoom("in") }), enabled: canZoom(appearance, "in") },
+    { ...always({ id: "view.zoom-out", label: "Zoom Out", group: "View", shortcut: `${modifier}+-`, keywords: ["smaller", "text size"], run: () => handlers.onZoom("out") }), enabled: canZoom(appearance, "out") },
+    { ...always({ id: "view.zoom-reset", label: "Reset Zoom", group: "View", shortcut: `${modifier}+0`, keywords: ["actual size", "default size"], run: () => handlers.onZoom("reset") }), enabled: canZoom(appearance, "reset") },
 
     always({ id: "app.palette", label: "Command Palette", group: "Help", shortcut: `${modifier}+K`, keywords: ["commands", "search"], run: handlers.onOpenCommandPalette }),
     always({ id: "help.tour", label: "Take the tour", group: "Help", keywords: ["onboarding", "walkthrough", "guide", "intro", "welcome"], run: handlers.onTakeTour }),

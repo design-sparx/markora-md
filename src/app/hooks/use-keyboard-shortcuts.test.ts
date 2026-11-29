@@ -3,7 +3,7 @@ import { fireEvent, renderHook } from "@testing-library/react";
 import { useKeyboardShortcuts } from "./use-keyboard-shortcuts";
 
 function handlers() {
-  return { onNew: vi.fn(), onOpen: vi.fn(), onSave: vi.fn(), onSaveAs: vi.fn(), onCommandPalette: vi.fn(), onToggleFocus: vi.fn() };
+  return { onNew: vi.fn(), onOpen: vi.fn(), onSave: vi.fn(), onSaveAs: vi.fn(), onCommandPalette: vi.fn(), onToggleFocus: vi.fn(), onZoom: vi.fn() };
 }
 
 describe("useKeyboardShortcuts", () => {
@@ -82,5 +82,65 @@ describe("useKeyboardShortcuts", () => {
     fireEvent.keyDown(window, { key: "s", ctrlKey: true });
 
     expect(fns.onSave).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ["+", {}, "in"],
+    ["=", {}, "in"],
+    ["+", { shiftKey: true }, "in"],
+    ["-", {}, "out"],
+    ["_", { shiftKey: true }, "out"],
+    ["0", {}, "reset"],
+  ] as const)("Ctrl+%s %j zooms %s and prevents the browser default", (key, extra, direction) => {
+    const fns = handlers();
+    renderHook(() => useKeyboardShortcuts(fns));
+
+    const notPrevented = fireEvent.keyDown(window, { key, ctrlKey: true, ...extra });
+
+    expect(notPrevented).toBe(false);
+    expect(fns.onZoom).toHaveBeenCalledExactlyOnceWith(direction);
+  });
+
+  it("Cmd+= zooms in on macOS, and the keys alone do not zoom", () => {
+    const fns = handlers();
+    renderHook(() => useKeyboardShortcuts(fns));
+
+    fireEvent.keyDown(window, { key: "-" });
+    fireEvent.keyDown(window, { key: "=", metaKey: true });
+
+    expect(fns.onZoom).toHaveBeenCalledExactlyOnceWith("in");
+  });
+
+  it("Ctrl+wheel up zooms in, wheel down zooms out, and the page does not scroll or browser-zoom", () => {
+    const fns = handlers();
+    renderHook(() => useKeyboardShortcuts(fns));
+
+    const up = fireEvent.wheel(window, { deltaY: -100, ctrlKey: true });
+    const down = fireEvent.wheel(window, { deltaY: 100, ctrlKey: true });
+
+    expect(up).toBe(false);
+    expect(down).toBe(false);
+    expect(fns.onZoom.mock.calls).toEqual([["in"], ["out"]]);
+  });
+
+  it("a plain wheel scrolls as usual and a zero delta does nothing", () => {
+    const fns = handlers();
+    renderHook(() => useKeyboardShortcuts(fns));
+
+    const plain = fireEvent.wheel(window, { deltaY: -100 });
+    fireEvent.wheel(window, { deltaY: 0, ctrlKey: true });
+
+    expect(plain).toBe(true);
+    expect(fns.onZoom).not.toHaveBeenCalled();
+  });
+
+  it("stops listening for the wheel after unmount", () => {
+    const fns = handlers();
+    const { unmount } = renderHook(() => useKeyboardShortcuts(fns));
+    unmount();
+
+    fireEvent.wheel(window, { deltaY: -100, ctrlKey: true });
+
+    expect(fns.onZoom).not.toHaveBeenCalled();
   });
 });

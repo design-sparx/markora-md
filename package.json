@@ -2,7 +2,7 @@
   "name": "markora",
   "private": true,
   "packageManager": "pnpm@12.21.0",
-  "version": "1.7.0",
+  "version": "1.8.0",
   "license": "MIT",
   "type": "module",
   "scripts": {

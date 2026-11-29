@@ -48,7 +48,7 @@ import { useThemeStore } from "./features/theme/theme-store";
 import { ErrorBanner } from "./components/editor-page/error-banner";
 import { CommandPalette } from "./components/editor-page/command-palette";
 import { buildAppCommands, buildPaletteCommands, type PaletteContext } from "./features/commands/palette-commands";
-import { stepZoom } from "./features/settings/zoom";
+import { stepZoom, type ZoomDirection } from "./features/settings/zoom";
 import { useUpdateStore } from "./features/updates/update-store";
 import { getModifierLabel } from "./features/shortcuts/modifier-label";
 import { Toaster } from "@/components/ui/sonner";
@@ -147,7 +147,23 @@ export default function App() {
     if (!on) toast("Focus on. Esc to exit.");
   }, [activeScreen, toggleFocus]);
 
+  const persistCurrentSettings = useCallback(() => {
+    return saveSettings(useSettingsStore.getState().settings).catch((error) =>
+      console.error("save_settings failed:", error),
+    );
+  }, []);
+
+  // Reads the store, not a closure: a fast Ctrl+wheel fires several steps before a re-render.
+  const handleZoom = useCallback(
+    (direction: ZoomDirection) => {
+      updateAppearance(stepZoom(useSettingsStore.getState().settings.appearance, direction));
+      void persistCurrentSettings();
+    },
+    [persistCurrentSettings, updateAppearance],
+  );
+
   useKeyboardShortcuts({
+    onZoom: handleZoom,
     onToggleFocus: handleToggleFocus,
     onNew: handleNew,
     onOpen: handleOpen,
@@ -158,12 +174,6 @@ export default function App() {
       if (activeScreen === "workspace") setIsCommandPaletteOpen(true);
     },
   });
-
-  const persistCurrentSettings = useCallback(() => {
-    return saveSettings(useSettingsStore.getState().settings).catch((error) =>
-      console.error("save_settings failed:", error),
-    );
-  }, []);
 
   const [tourState, setTourState] = useState(initialTourState);
   const dispatchTour = useCallback(
@@ -313,10 +323,7 @@ export default function App() {
         updateAppearance({ colorScheme });
         void persistCurrentSettings();
       },
-      onZoom: (direction) => {
-        updateAppearance(stepZoom(settings.appearance, direction));
-        void persistCurrentSettings();
-      },
+      onZoom: handleZoom,
       onOpenCommandPalette: () => setIsCommandPaletteOpen(true),
       onOpenDocs: () => openExternal(GITHUB_DOCS_URL),
       onReportIssue: () => openExternal(GITHUB_REPORT_ISSUE_URL),

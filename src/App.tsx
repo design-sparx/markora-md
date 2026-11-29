@@ -310,6 +310,10 @@ export default function App() {
         updateAppearance({ showFormattingToolbar: !settings.appearance.showFormattingToolbar });
         void persistCurrentSettings();
       },
+      onToggleTabs: () => {
+        updateAppearance({ singleDocumentMode: !settings.appearance.singleDocumentMode });
+        void persistCurrentSettings();
+      },
       onToggleWordWrap: () => {
         updateEditor({ wordWrap: !settings.editor.wordWrap });
         void persistCurrentSettings();
@@ -337,7 +341,7 @@ export default function App() {
     },
   };
 
-  const tabStrip = hasOpenDocuments ? (
+  const tabStrip = hasOpenDocuments && !settings.appearance.singleDocumentMode ? (
     <TabStrip
       tabs={openDocuments}
       activeTabId={activeDocumentId}

@@ -12,6 +12,8 @@ export interface TourStop {
   panel?: "outline";
   /** Set for a stop that points at the formatting toolbar, so it is left out while the toolbar is hidden. */
   needsFormattingToolbar?: boolean;
+  /** Set for a stop that points at the tab strip, so it is left out in single-document mode. */
+  needsTabs?: boolean;
 }
 
 export const TOUR_STOPS: TourStop[] = [
@@ -50,6 +52,7 @@ export const TOUR_STOPS: TourStop[] = [
     target: '[data-tour="tabs"]',
     title: "Keep several notes open",
     content: "Each document gets a tab. Use + to start a new one and the x on a tab to close it.",
+    needsTabs: true,
   },
 ];
 
@@ -57,12 +60,13 @@ export const TOUR_STOPS: TourStop[] = [
 export function stopsForPlatform(
   stops: TourStop[],
   platform: MarkoraPlatform,
-  layout: { showFormattingToolbar: boolean } = { showFormattingToolbar: true },
+  layout: { showFormattingToolbar?: boolean; singleDocumentMode?: boolean } = {},
 ): TourStop[] {
   return stops.filter(
     (stop) =>
       (!stop.platforms || stop.platforms.includes(platform)) &&
-      !(stop.needsFormattingToolbar && !layout.showFormattingToolbar),
+      !(stop.needsFormattingToolbar && layout.showFormattingToolbar === false) &&
+      !(stop.needsTabs && layout.singleDocumentMode === true),
   );
 }
 

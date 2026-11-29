@@ -39,6 +39,29 @@ describe("TourRunner steps", () => {
   });
 });
 
+describe("TourRunner steps in single-document mode", () => {
+  const tabsTarget = '[data-tour="tabs"]';
+  const withSingleDocument = (singleDocumentMode: boolean) => {
+    const settings = createDefaultSettings();
+    settings.appearance.singleDocumentMode = singleDocumentMode;
+    useSettingsStore.setState({ settings });
+  };
+
+  it("points at the tab strip while tabs are shown", () => {
+    withSingleDocument(false);
+    render(<TourRunner onEnd={vi.fn()} />);
+
+    expect(joyrideProps.steps.map((step) => step.target)).toContain(tabsTarget);
+  });
+
+  it("leaves that stop out while the tab strip is hidden", () => {
+    withSingleDocument(true);
+    render(<TourRunner onEnd={vi.fn()} />);
+
+    expect(joyrideProps.steps.map((step) => step.target)).not.toContain(tabsTarget);
+  });
+});
+
 describe("TourRunner layout", () => {
   beforeEach(() => useWorkspaceState.setState({ showOutline: false }));
 

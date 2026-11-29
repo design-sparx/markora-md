@@ -80,6 +80,13 @@ export const SETTINGS_CATALOG: SettingDefinition[] = [
     description: "The row of buttons for bold, lists, links and more. Also in the View menu.",
     keywords: ["toolbar", "buttons", "markdown", "minimal", "hide", "bold"],
   }),
+  field("appearance", "singleDocumentMode", {
+    id: "singleDocumentMode",
+    section: "appearance",
+    label: "Single-document mode",
+    description: "Hides the tab strip for writing one document at a time. Also in the View menu as Tabs.",
+    keywords: ["tabs", "tab strip", "one document", "minimal", "hide"],
+  }),
   field("appearance", "editorFontSize", {
     id: "fontSize",
     section: "writing",

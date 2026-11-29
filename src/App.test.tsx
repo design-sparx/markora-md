@@ -196,6 +196,9 @@ vi.mock("./components/editor-page/top-bar", () => ({
         <button type="button" onClick={run("view.formatting-toolbar")}>
           toggle-formatting-toolbar
         </button>
+        <button type="button" onClick={run("view.tabs")}>
+          toggle-tabs
+        </button>
         <button type="button" onClick={run("view.zoom-in")}>
           zoom-in
         </button>
@@ -723,6 +726,40 @@ describe("App", () => {
     await user.click(screen.getByLabelText("Show formatting toolbar"));
 
     expect(useSettingsStore.getState().settings.appearance.showFormattingToolbar).toBe(false);
+  });
+
+  it("hides the tab strip in single-document mode from the Tabs command, saves it, and brings it back", async () => {
+    const user = userEvent.setup();
+
+    render(<App />);
+    expect(screen.getByText("2 tabs")).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "toggle-tabs" }));
+
+    expect(screen.queryByText(/^\d+ tabs$/)).not.toBeInTheDocument();
+    expect(useSettingsStore.getState().settings.appearance.singleDocumentMode).toBe(true);
+    await waitFor(() =>
+      expect(invokeMock).toHaveBeenCalledWith(
+        "save_settings",
+        expect.objectContaining({
+          settings: expect.objectContaining({ appearance: expect.objectContaining({ singleDocumentMode: true }) }),
+        }),
+      ),
+    );
+
+    await user.click(screen.getByRole("button", { name: "toggle-tabs" }));
+
+    expect(screen.getByText("2 tabs")).toBeInTheDocument();
+  });
+
+  it("turns single-document mode on from the Settings switch too", async () => {
+    const user = userEvent.setup();
+
+    render(<App />);
+    await user.click(screen.getByRole("button", { name: "open-settings" }));
+    await user.click(screen.getByLabelText("Single-document mode"));
+
+    expect(useSettingsStore.getState().settings.appearance.singleDocumentMode).toBe(true);
   });
 
   it("zooms the editor and the preview together from the View menu command and saves it", async () => {

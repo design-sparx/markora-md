@@ -43,6 +43,9 @@ pub struct AppearanceSettings {
     // The formatting toolbar row. Files from before this setting lack it: shown.
     #[serde(default = "default_show_formatting_toolbar")]
     pub show_formatting_toolbar: bool,
+    // Single-document mode hides the tab strip. Files from before this setting lack it: off.
+    #[serde(default)]
+    pub single_document_mode: bool,
 }
 
 fn default_show_formatting_toolbar() -> bool {
@@ -156,6 +159,7 @@ pub fn default_settings() -> MarkoraSettings {
             editor_line_height: 1.7,
             show_status_bar: true,
             show_formatting_toolbar: default_show_formatting_toolbar(),
+            single_document_mode: false,
         },
         editor: EditorSettings {
             word_wrap: true,
@@ -456,6 +460,42 @@ mod tests {
 
         let reset = reset_settings_in_dir(&temp_dir).unwrap();
         assert!(reset.appearance.show_formatting_toolbar);
+
+        fs::remove_dir_all(temp_dir).ok();
+    }
+
+    #[test]
+    fn legacy_settings_file_without_single_document_mode_keeps_tabs() {
+        let temp_dir = temp_settings_dir();
+        let legacy = r##"{
+  "appearance": { "theme": "system", "editorFontSize": 16, "previewFontScale": 1.0,
+                  "editorLineHeight": 1.7, "showStatusBar": true },
+  "editor": { "wordWrap": true, "lineNumbers": false, "highlightActiveLine": true },
+  "preview": { "syncScroll": true, "openLinksExternally": true, "contentWidth": "normal" },
+  "files": { "autosave": false, "restorePreviousSession": false, "confirmOnUnsavedClose": true },
+  "authoring": { "newDocumentTemplate": "# Legacy" }
+}"##;
+        fs::write(settings_file_path(&temp_dir), legacy).unwrap();
+
+        let settings = load_settings_from_dir(&temp_dir).unwrap();
+
+        assert!(!settings.appearance.single_document_mode);
+
+        fs::remove_dir_all(temp_dir).ok();
+    }
+
+    #[test]
+    fn single_document_mode_round_trips_and_reset_turns_it_off() {
+        let temp_dir = temp_settings_dir();
+        let mut settings = default_settings();
+        settings.appearance.single_document_mode = true;
+        save_settings_to_dir(&temp_dir, &settings).unwrap();
+
+        let reloaded = load_settings_from_dir(&temp_dir).unwrap();
+        assert!(reloaded.appearance.single_document_mode);
+
+        let reset = reset_settings_in_dir(&temp_dir).unwrap();
+        assert!(!reset.appearance.single_document_mode);
 
         fs::remove_dir_all(temp_dir).ok();
     }

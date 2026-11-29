@@ -175,6 +175,13 @@ describe("normalizeSettings", () => {
     expect(normalizeSettings({ appearance: { showFormattingToolbar: "no" } }).appearance.showFormattingToolbar).toBe(true);
   });
 
+  it("keeps tabs by default, saves single-document mode, and ignores a wrong-typed value", () => {
+    expect(defaultSettings.appearance.singleDocumentMode).toBe(false);
+    expect(normalizeSettings({ appearance: {} }).appearance.singleDocumentMode).toBe(false);
+    expect(normalizeSettings({ appearance: { singleDocumentMode: true } }).appearance.singleDocumentMode).toBe(true);
+    expect(normalizeSettings({ appearance: { singleDocumentMode: "yes" } }).appearance.singleDocumentMode).toBe(false);
+  });
+
   it("clamps out-of-range numbers", () => {
     const result = normalizeSettings({
       appearance: { editorFontSize: 400, editorLineHeight: 0.2, previewFontScale: 9 },

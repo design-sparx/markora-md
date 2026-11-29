@@ -118,6 +118,7 @@ export default function App() {
     requestCloseTab,
     requestCloseAllTabs,
     requestCloseCurrentTab,
+    requestCloseOtherDocuments,
     cancelPendingClose,
     confirmPendingClose,
     saveAndClose,
@@ -152,6 +153,19 @@ export default function App() {
       console.error("save_settings failed:", error),
     );
   }, []);
+
+  /** Turning it on closes the other documents first, so it waits for the confirmation and any unsaved prompts. */
+  const setSingleDocumentMode = useCallback(
+    (enabled: boolean) => {
+      const apply = () => {
+        updateAppearance({ singleDocumentMode: enabled });
+        void persistCurrentSettings();
+      };
+      if (enabled) requestCloseOtherDocuments(apply);
+      else apply();
+    },
+    [persistCurrentSettings, requestCloseOtherDocuments, updateAppearance],
+  );
 
   // Reads the store, not a closure: a fast Ctrl+wheel fires several steps before a re-render.
   const handleZoom = useCallback(
@@ -310,10 +324,7 @@ export default function App() {
         updateAppearance({ showFormattingToolbar: !settings.appearance.showFormattingToolbar });
         void persistCurrentSettings();
       },
-      onToggleTabs: () => {
-        updateAppearance({ singleDocumentMode: !settings.appearance.singleDocumentMode });
-        void persistCurrentSettings();
-      },
+      onToggleTabs: () => setSingleDocumentMode(!settings.appearance.singleDocumentMode),
       onToggleWordWrap: () => {
         updateEditor({ wordWrap: !settings.editor.wordWrap });
         void persistCurrentSettings();
@@ -381,8 +392,15 @@ export default function App() {
         onPickFolder={fileAdapter.pickFolder}
         folderExists={fileAdapter.folderExists}
         onChangeAppearance={(appearance) => {
-          updateAppearance(appearance);
-          void persistCurrentSettings();
+          const { singleDocumentMode, ...rest } = appearance;
+          if (singleDocumentMode === settings.appearance.singleDocumentMode) {
+            updateAppearance(appearance);
+            void persistCurrentSettings();
+          } else {
+            // Applied (and persisted) by setSingleDocumentMode once the other documents are dealt with.
+            updateAppearance(rest);
+            setSingleDocumentMode(singleDocumentMode);
+          }
         }}
         onChangeEditor={(editor) => {
           updateEditor(editor);

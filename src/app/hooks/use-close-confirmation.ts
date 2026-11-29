@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useDocumentStore } from "../../store/document";
 import { useSettingsStore } from "../../features/settings/settings-store";
 import { getWindowAdapter } from "../../platform/window";
@@ -7,6 +7,8 @@ export type PendingCloseRequest =
   | { type: "single"; documentId: string }
   | { type: "all" }
   | { type: "window" }
+  /** Asks before single-document mode closes every document but the active one. */
+  | { type: "others"; count: number }
   | null;
 
 interface CloseConfirmationOptions {
@@ -23,6 +25,9 @@ export function useCloseConfirmation({ saveAll }: CloseConfirmationOptions) {
   const [pendingCloseRequest, setPendingCloseRequest] = useState<PendingCloseRequest>(null);
   const closeDocument = useDocumentStore((state) => state.closeDocument);
   const closeAllDocuments = useDocumentStore((state) => state.closeAllDocuments);
+  // While closing the other documents one by one, resolves with whether the pending prompt was confirmed.
+  const answerRef = useRef<((confirmed: boolean) => void) | null>(null);
+  const onEnabledRef = useRef<(() => void) | null>(null);
 
   const requestCloseTab = useCallback(
     (documentId: string) => {
@@ -91,10 +96,59 @@ export function useCloseConfirmation({ saveAll }: CloseConfirmationOptions) {
 
   const cancelPendingClose = useCallback(() => {
     setPendingCloseRequest(null);
+    onEnabledRef.current = null;
+    answerRef.current?.(false);
+    answerRef.current = null;
+  }, []);
+
+  /**
+   * Closes every document but the active one, asking about each with unsaved edits in turn.
+   * Resolves false at the first cancel, leaving the rest open.
+   */
+  const closeOtherDocuments = useCallback(async (): Promise<boolean> => {
+    const { activeDocumentId, openDocuments } = useDocumentStore.getState();
+    const confirmOnUnsavedClose = useSettingsStore.getState().settings.files.confirmOnUnsavedClose;
+
+    for (const { id } of openDocuments.filter((document) => document.id !== activeDocumentId)) {
+      const target = useDocumentStore.getState().openDocuments.find((document) => document.id === id);
+      if (!target) continue;
+
+      if (target.isDirty && confirmOnUnsavedClose) {
+        const confirmed = await new Promise<boolean>((resolve) => {
+          answerRef.current = resolve;
+          setPendingCloseRequest({ type: "single", documentId: id });
+        });
+        if (!confirmed) return false;
+      } else {
+        closeDocument(id);
+      }
+    }
+    return true;
+  }, [closeDocument]);
+
+  /** Runs `onEnabled` once no other document is left, straight away when there is nothing to close. */
+  const requestCloseOtherDocuments = useCallback((onEnabled: () => void) => {
+    const others = useDocumentStore.getState().openDocuments.length - 1;
+    if (others < 1) {
+      onEnabled();
+      return;
+    }
+    onEnabledRef.current = onEnabled;
+    setPendingCloseRequest({ type: "others", count: others });
   }, []);
 
   const confirmPendingClose = useCallback(() => {
     if (!pendingCloseRequest) {
+      return;
+    }
+
+    if (pendingCloseRequest.type === "others") {
+      const onEnabled = onEnabledRef.current;
+      onEnabledRef.current = null;
+      setPendingCloseRequest(null);
+      void closeOtherDocuments().then((done) => {
+        if (done) onEnabled?.();
+      });
       return;
     }
 
@@ -107,7 +161,9 @@ export function useCloseConfirmation({ saveAll }: CloseConfirmationOptions) {
     }
 
     setPendingCloseRequest(null);
-  }, [closeAllDocuments, closeDocument, pendingCloseRequest]);
+    answerRef.current?.(true);
+    answerRef.current = null;
+  }, [closeAllDocuments, closeDocument, closeOtherDocuments, pendingCloseRequest]);
 
   const saveAndClose = useCallback(async () => {
     // Drop the dialog first: saving a tab with no file opens a native Save As dialog of its own.
@@ -120,6 +176,7 @@ export function useCloseConfirmation({ saveAll }: CloseConfirmationOptions) {
     requestCloseTab,
     requestCloseAllTabs,
     requestCloseCurrentTab,
+    requestCloseOtherDocuments,
     cancelPendingClose,
     confirmPendingClose,
     saveAndClose,

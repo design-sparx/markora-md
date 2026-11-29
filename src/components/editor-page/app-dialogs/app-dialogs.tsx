@@ -71,6 +71,9 @@ export function AppDialogs({
   ];
   const closingAll = pendingCloseRequest?.type === "all";
   const closingWindow = pendingCloseRequest?.type === "window";
+  const closingOthers = pendingCloseRequest?.type === "others";
+  const otherCount = pendingCloseRequest?.type === "others" ? pendingCloseRequest.count : 0;
+  const othersNoun = otherCount === 1 ? "document" : "documents";
 
   return (
     <>
@@ -83,15 +86,24 @@ export function AppDialogs({
       >
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>{closingWindow ? "Save changes before closing?" : "Discard unsaved changes?"}</AlertDialogTitle>
+            <AlertDialogTitle>
+              {closingOthers
+                ? `Close ${otherCount} other ${othersNoun}?`
+                : closingWindow
+                  ? "Save changes before closing?"
+                  : "Discard unsaved changes?"}
+            </AlertDialogTitle>
             <AlertDialogDescription>
-              {closingWindow
+              {closingOthers
+                ? "Single-document mode keeps only the document you are editing. You will be asked about any with unsaved edits."
+                : closingWindow
                 ? "Some open documents have unsaved edits. Save them before closing Markora?"
                 : closingAll
                   ? "Some open documents have unsaved edits. Discard them and close every tab?"
                   : "This document has unsaved edits. Discard them and close the tab?"}
             </AlertDialogDescription>
           </AlertDialogHeader>
+          {closingOthers ? null : (
           <p className="text-sm text-muted-foreground">
             {closingWindow
               ? "Discarding closes Markora and removes any unsaved changes across your open documents."
@@ -99,18 +111,19 @@ export function AppDialogs({
                 ? "Closing all tabs will remove any unsaved changes across your open documents."
                 : "Closing this tab will remove any unsaved changes in the current document."}
           </p>
+          )}
           <AlertDialogFooter>
             <AlertDialogCancel>Cancel</AlertDialogCancel>
             {/* preventDefault stops Radix closing the dialog itself (which would also report a cancel);
                 confirming clears the request in the parent, and that closes it. */}
             <AlertDialogAction
-              className={buttonVariants({ variant: "destructive" })}
+              className={buttonVariants({ variant: closingOthers ? "default" : "destructive" })}
               onClick={(event) => {
                 event.preventDefault();
                 onConfirmClose();
               }}
             >
-              Discard
+              {closingOthers ? `Close ${othersNoun}` : "Discard"}
             </AlertDialogAction>
             {closingWindow ? (
               <AlertDialogAction

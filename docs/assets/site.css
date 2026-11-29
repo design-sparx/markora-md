@@ -87,7 +87,10 @@ body {
   border: 1.5px solid var(--btn-border); background: var(--btn-bg); color: var(--btn-fg);
   transition: transform .15s ease, background .15s ease, color .15s ease, border-color .15s ease;
 }
+/* Every variant reacts the same way: its own colour change (below) plus a 1px lift. Flat while pressed; no movement if the visitor prefers reduced motion. */
 .btn:hover { transform: translateY(-1px); }
+.btn:active { transform: none; }
+@media (prefers-reduced-motion: reduce) { .btn, .btn:hover { transition: none; transform: none; } }
 
 .btn-primary { --btn-bg: var(--ink); --btn-fg: var(--paper); --btn-border: var(--ink); }
 .btn-primary:hover { --btn-bg: var(--accent); --btn-fg: var(--accent-ink); --btn-border: var(--accent); }
@@ -96,7 +99,7 @@ body {
 .btn-outline:hover { --btn-bg: var(--paper-2); --btn-border: var(--ink); }
 
 .btn-ghost { --btn-border: transparent; --btn-fg: var(--ink-2); }
-.btn-ghost:hover { --btn-bg: var(--paper-2); --btn-fg: var(--ink); transform: none; }
+.btn-ghost:hover { --btn-bg: var(--paper-2); --btn-fg: var(--ink); }
 
 .btn-sm { padding: 10px 16px; font-size: 14px; }
 .btn-lg { padding: 16px 26px; font-size: 16px; }

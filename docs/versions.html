@@ -96,14 +96,28 @@
       }).join('');
     };
 
-    fetch('./releases.json', { cache: 'no-store' })
+    // Releases are published to GitHub by CI, so the list is read from there.
+    fetch('https://api.github.com/repos/design-sparx/markora-md/releases?per_page=100', { headers: { Accept: 'application/vnd.github+json' } })
       .then((response) => {
-        if (!response.ok) throw new Error('Could not load release manifest.');
+        if (!response.ok) throw new Error('Could not load releases.');
         return response.json();
       })
-      .then((items) => render(Array.isArray(items) ? items : []))
+      .then((releases) => {
+        const items = (Array.isArray(releases) ? releases : [])
+          .filter((r) => !r.draft && !r.prerelease)
+          .map((r) => ({ r, msi: (r.assets || []).find((a) => /\.msi$/i.test(a.name)) }))
+          .filter((x) => x.msi)
+          .map((x, index) => ({
+            version: String(x.r.tag_name || '').replace(/^v/, ''),
+            filename: x.msi.name,
+            url: x.msi.browser_download_url,
+            publishedAt: x.r.published_at,
+            current: index === 0,
+          }));
+        render(items);
+      })
       .catch(() => {
-        list.innerHTML = '<p class="empty">Release history is unavailable right now.</p>';
+        list.innerHTML = '<p class="empty">Release history is unavailable right now. See the <a href="https://github.com/design-sparx/markora-md/releases" target="_blank" rel="noopener">GitHub releases</a>.</p>';
       });
   </script>
 </body>

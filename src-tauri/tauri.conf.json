@@ -25,14 +25,14 @@
         "enable": true,
         "scope": []
       },
-      "csp": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https: asset: http://asset.localhost; connect-src 'self' https://fonts.googleapis.com https://fonts.gstatic.com https://kelvink96.github.io"
+      "csp": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https: asset: http://asset.localhost; connect-src 'self' https://fonts.googleapis.com https://fonts.gstatic.com https://design-sparx.github.io"
     }
   },
   "plugins": {
     "updater": {
       "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDRGRTI0RUNFNjJBNDAzNDQKUldSRUE2Uml6azdpVDlxQlpkaEs4RjFSUm15WmlJeUttZUZsUElIaVNubzhBOFVyZVc3SGw5Q2gK",
       "endpoints": [
-        "https://kelvink96.github.io/markora/latest.json"
+        "https://design-sparx.github.io/markora-md/latest.json"
       ],
       "windows": {
         "installMode": "passive"

@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://kelvink96.github.io/markora/sitemap.xml
+Sitemap: https://design-sparx.github.io/markora-md/sitemap.xml

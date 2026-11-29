@@ -150,7 +150,7 @@ describe("AppDialogs", () => {
     const dialog = screen.getByRole("dialog", { name: "About Markora" });
     expect(within(dialog).getByText("Version 9.9.9")).toBeInTheDocument();
     await userEvent.click(within(dialog).getByRole("link", { name: "Privacy Policy" }));
-    expect(openExternal).toHaveBeenCalledWith("https://kelvink96.github.io/markora/privacy");
+    expect(openExternal).toHaveBeenCalledWith("https://design-sparx.github.io/markora-md/privacy");
   });
 
   it("links to the terms of use in About", async () => {
@@ -158,7 +158,7 @@ describe("AppDialogs", () => {
 
     const dialog = screen.getByRole("dialog", { name: "About Markora" });
     await userEvent.click(within(dialog).getByRole("link", { name: "Terms of Use" }));
-    expect(openExternal).toHaveBeenCalledWith("https://kelvink96.github.io/markora/terms");
+    expect(openExternal).toHaveBeenCalledWith("https://design-sparx.github.io/markora-md/terms");
   });
 
   it("links to the repository and feedback in About", async () => {
@@ -166,9 +166,9 @@ describe("AppDialogs", () => {
 
     const dialog = screen.getByRole("dialog", { name: "About Markora" });
     await userEvent.click(within(dialog).getByRole("link", { name: "Star on GitHub" }));
-    expect(openExternal).toHaveBeenLastCalledWith("https://github.com/kelvink96/markora");
+    expect(openExternal).toHaveBeenLastCalledWith("https://github.com/design-sparx/markora-md");
     await userEvent.click(within(dialog).getByRole("link", { name: "Send feedback" }));
-    expect(openExternal).toHaveBeenLastCalledWith("https://github.com/kelvink96/markora/issues/new/choose");
+    expect(openExternal).toHaveBeenLastCalledWith("https://github.com/design-sparx/markora-md/issues/new/choose");
   });
 
   it("points release notes at the releases page", () => {
@@ -178,7 +178,7 @@ describe("AppDialogs", () => {
     expect(within(dialog).getByText("Version 9.9.9")).toBeInTheDocument();
     expect(within(dialog).getByRole("link", { name: "View all releases" })).toHaveAttribute(
       "href",
-      "https://kelvink96.github.io/markora/versions",
+      "https://design-sparx.github.io/markora-md/versions",
     );
   });
 });

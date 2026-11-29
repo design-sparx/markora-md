@@ -6,6 +6,44 @@ import { getWindowAdapter } from "../../platform/window";
 type Continuation = () => void | Promise<void>;
 
 /**
+ * Document actions (save, close) work on the active project, so run `run` with `projectId` active and put the
+ * previously active project back afterwards. Its own active document is kept by the project, so it returns too.
+ */
+async function inProject<T>(projectId: string, run: () => T | Promise<T>): Promise<T> {
+  const { activeProjectId, selectProject } = useDocumentStore.getState();
+  if (projectId === activeProjectId) return run();
+
+  selectProject(projectId);
+  try {
+    return await run();
+  } finally {
+    selectProject(activeProjectId);
+  }
+}
+
+/**
+ * Every open document in the workspace except the active one, as project and document ids. The active
+ * project is read from the flat view (`openDocuments`), which is always current; the others from `projects`.
+ */
+function otherDocuments() {
+  const { activeDocumentId, activeProjectId, openDocuments, projects } = useDocumentStore.getState();
+  return [
+    ...openDocuments.map((document) => ({ projectId: activeProjectId, id: document.id })),
+    ...projects
+      .filter((project) => project.id !== activeProjectId)
+      .flatMap((project) => project.documents.map((document) => ({ projectId: project.id, id: document.id }))),
+  ].filter(({ id }) => id !== activeDocumentId);
+}
+
+/** The document as the store holds it now: a tab of the active project, or one inside another project. */
+function findDocument(projectId: string, documentId: string) {
+  const { activeProjectId, openDocuments, projects } = useDocumentStore.getState();
+  const documents =
+    projectId === activeProjectId ? openDocuments : projects.find((project) => project.id === projectId)?.documents;
+  return documents?.find((document) => document.id === documentId);
+}
+
+/**
  * What the dialog is asking. Requests that carry a follow-up (replace, others, otherUnsaved) hold it here,
  * so the one pending request is the whole state of the prompt: nothing is kept in refs beside it.
  */
@@ -21,7 +59,7 @@ export type PendingCloseRequest =
    * One of those other documents has unsaved edits. Offers Save as well as Discard; `answer` resolves true once
    * the document is closed (saved or discarded) and false when the user cancels or saving did not complete.
    */
-  | { type: "otherUnsaved"; documentId: string; answer: (closed: boolean) => void }
+  | { type: "otherUnsaved"; projectId: string; documentId: string; answer: (closed: boolean) => void }
   | null;
 
 interface CloseConfirmationOptions {
@@ -133,24 +171,23 @@ export function useCloseConfirmation({ saveAll, saveDocumentById }: CloseConfirm
   }, [pendingCloseRequest]);
 
   /**
-   * Closes every document but the active one, asking about each with unsaved edits in turn.
+   * Closes every document in the workspace but the active one, asking about each with unsaved edits in turn.
    * Resolves false at the first cancel, leaving the rest open.
    */
   const closeOtherDocuments = useCallback(async (): Promise<boolean> => {
-    const { activeDocumentId, openDocuments } = useDocumentStore.getState();
     const confirmOnUnsavedClose = useSettingsStore.getState().settings.files.confirmOnUnsavedClose;
 
-    for (const { id } of openDocuments.filter((document) => document.id !== activeDocumentId)) {
-      const target = useDocumentStore.getState().openDocuments.find((document) => document.id === id);
+    for (const { projectId, id } of otherDocuments()) {
+      const target = findDocument(projectId, id);
       if (!target) continue;
 
       if (target.isDirty && confirmOnUnsavedClose) {
         const closed = await new Promise<boolean>((answer) => {
-          setPendingCloseRequest({ type: "otherUnsaved", documentId: id, answer });
+          setPendingCloseRequest({ type: "otherUnsaved", projectId, documentId: id, answer });
         });
         if (!closed) return false;
       } else {
-        closeDocument(id);
+        await inProject(projectId, () => closeDocument(id));
       }
     }
     return true;
@@ -158,7 +195,7 @@ export function useCloseConfirmation({ saveAll, saveDocumentById }: CloseConfirm
 
   /** Runs `onEnabled` once no other document is left, straight away when there is nothing to close. */
   const requestCloseOtherDocuments = useCallback((onEnabled: () => void) => {
-    const others = useDocumentStore.getState().openDocuments.length - 1;
+    const others = otherDocuments().length;
     if (others < 1) {
       onEnabled();
       return;
@@ -184,8 +221,9 @@ export function useCloseConfirmation({ saveAll, saveDocumentById }: CloseConfirm
         break;
       }
       case "otherUnsaved":
-        closeDocument(pendingCloseRequest.documentId);
-        pendingCloseRequest.answer(true);
+        void inProject(pendingCloseRequest.projectId, () => closeDocument(pendingCloseRequest.documentId)).then(() =>
+          pendingCloseRequest.answer(true),
+        );
         break;
       case "window":
         void getWindowAdapter().destroy();
@@ -205,8 +243,11 @@ export function useCloseConfirmation({ saveAll, saveDocumentById }: CloseConfirm
     setPendingCloseRequest(null);
 
     if (request?.type === "otherUnsaved") {
-      const saved = await saveDocumentById(request.documentId);
-      if (saved) closeDocument(request.documentId);
+      const saved = await inProject(request.projectId, async () => {
+        const done = await saveDocumentById(request.documentId);
+        if (done) closeDocument(request.documentId);
+        return done;
+      });
       request.answer(saved);
       return;
     }

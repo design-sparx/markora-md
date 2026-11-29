@@ -293,6 +293,10 @@ describe("App", () => {
     window.__TAURI_INTERNALS__ = {};
     const settings = createSeenSettings();
     useDocumentStore.setState({
+      // One project, so nothing leaks in from an earlier test; the documents below are synced into it.
+      projects: [{ id: "project-1", name: "Project 1", documents: [], activeDocumentId: "" }],
+      activeProjectId: "project-1",
+      recentDocuments: [],
       openDocuments: [
         { id: "document-1", content: untitledStarterContent, filePath: null, isDirty: false },
         { id: "document-2", content: "# Dirty", filePath: "D:\\notes\\dirty.md", isDirty: true },
@@ -1096,6 +1100,80 @@ describe("App", () => {
       expect(singleMode()).toBe(false);
       expect(openIds()).toEqual(["document-1", "document-2", "document-3"]);
       expect(useDocumentStore.getState().activeDocumentId).toBe("document-2");
+    });
+
+    describe("with documents in other projects", () => {
+      const documentsAcrossProjects = () =>
+        useDocumentStore.getState().projects.flatMap((project) => project.documents.map((document) => document.id));
+
+      function seedTwoProjects() {
+        const one = { id: "document-1", content: "# One", filePath: "D:\notes\one.md", isDirty: false };
+        const active = { id: "document-2", content: "# Active", filePath: "D:\notes\active.md", isDirty: false };
+        const elsewhere = { id: "document-9", content: "# Elsewhere", filePath: "D:\other\elsewhere.md", isDirty: true };
+        useDocumentStore.setState({
+          projects: [
+            { id: "project-a", name: "A", documents: [one, active], activeDocumentId: active.id },
+            { id: "project-b", name: "B", documents: [elsewhere], activeDocumentId: elsewhere.id },
+          ],
+          activeProjectId: "project-a",
+          openDocuments: [one, active],
+          activeDocumentId: active.id,
+          content: active.content,
+          filePath: active.filePath,
+          isDirty: false,
+        });
+      }
+
+      it("counts documents in every project and closes them all, keeping the active one", async () => {
+        const user = userEvent.setup();
+        seedTwoProjects();
+
+        render(<App />);
+        await user.click(screen.getByRole("button", { name: "toggle-tabs" }));
+        expect(screen.getByRole("alertdialog", { name: "Close 2 other documents?" })).toBeInTheDocument();
+        await user.click(screen.getByRole("button", { name: "Close documents" }));
+
+        expect(screen.getByRole("alertdialog", { name: "Save changes before closing?" })).toBeInTheDocument();
+        await user.click(screen.getByRole("button", { name: "Discard" }));
+
+        await waitFor(() => expect(singleMode()).toBe(true));
+        expect(documentsAcrossProjects()).toEqual(["document-2"]);
+        expect(useDocumentStore.getState().activeProjectId).toBe("project-a");
+        expect(useDocumentStore.getState().activeDocumentId).toBe("document-2");
+      });
+
+      it("saves an unsaved document in another project, then closes it and returns to the active one", async () => {
+        const user = userEvent.setup();
+        seedTwoProjects();
+
+        render(<App />);
+        await user.click(screen.getByRole("button", { name: "toggle-tabs" }));
+        await user.click(screen.getByRole("button", { name: "Close documents" }));
+        await user.click(screen.getByRole("button", { name: "Save" }));
+
+        await waitFor(() => expect(singleMode()).toBe(true));
+        expect(writeFileMock).toHaveBeenCalledTimes(1);
+        expect(writeFileMock).toHaveBeenCalledWith(expect.stringContaining("elsewhere.md"), "# Elsewhere");
+        expect(documentsAcrossProjects()).toEqual(["document-2"]);
+        expect(useDocumentStore.getState().activeProjectId).toBe("project-a");
+        expect(useDocumentStore.getState().activeDocumentId).toBe("document-2");
+      });
+
+      it("leaves the mode off and every document open when cancelled on a document in another project", async () => {
+        const user = userEvent.setup();
+        seedTwoProjects();
+
+        render(<App />);
+        await user.click(screen.getByRole("button", { name: "toggle-tabs" }));
+        await user.click(screen.getByRole("button", { name: "Close documents" }));
+        await user.click(screen.getByRole("button", { name: "Cancel" }));
+
+        expect(singleMode()).toBe(false);
+        // The clean document before it was already closed; the cancelled one and the active one stay.
+        expect(documentsAcrossProjects()).toEqual(["document-2", "document-9"]);
+        expect(useDocumentStore.getState().activeProjectId).toBe("project-a");
+        expect(useDocumentStore.getState().activeDocumentId).toBe("document-2");
+      });
     });
 
     it("snaps the Settings switch back to off when the confirmation is cancelled", async () => {

@@ -63,3 +63,32 @@ describe("webWindowAdapter", () => {
     await expect(webWindowAdapter.isMaximized()).resolves.toBe(false);
   });
 });
+
+describe("desktopWindowAdapter close guard", () => {
+  beforeEach(() => vi.clearAllMocks());
+
+  it("lets the app veto a close request", async () => {
+    const closeHandlers: Array<(event: { preventDefault: () => void }) => void> = [];
+    (windowMock as Record<string, unknown>).onCloseRequested = vi.fn(async (handler: (event: { preventDefault: () => void }) => void) => {
+      closeHandlers.push(handler);
+      return () => {};
+    });
+    const listener = vi.fn((event: { preventDefault: () => void }) => event.preventDefault());
+
+    await desktopWindowAdapter.onCloseRequested(listener);
+    const event = { preventDefault: vi.fn() };
+    closeHandlers[0](event);
+
+    expect(listener).toHaveBeenCalledOnce();
+    expect(event.preventDefault).toHaveBeenCalledOnce();
+  });
+
+  it("destroys the window without asking again", async () => {
+    (windowMock as Record<string, unknown>).destroy = vi.fn(async () => {});
+
+    await desktopWindowAdapter.destroy();
+
+    expect((windowMock as Record<string, unknown>).destroy).toHaveBeenCalledOnce();
+    expect(windowMock.close).not.toHaveBeenCalled();
+  });
+});

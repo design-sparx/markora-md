@@ -11,6 +11,7 @@ function renderDialogs(overrides: Partial<Parameters<typeof AppDialogs>[0]> = {}
   const handlers = {
     onCancelClose: vi.fn(),
     onConfirmClose: vi.fn(),
+    onSaveAndClose: vi.fn(),
     onShortcutsOpenChange: vi.fn(),
     onAboutOpenChange: vi.fn(),
     onReleaseNotesOpenChange: vi.fn(),
@@ -50,6 +51,25 @@ describe("AppDialogs", () => {
 
       expect(screen.getByText(/close every tab\?/)).toBeInTheDocument();
       expect(screen.getByText(/across your open documents/)).toBeInTheDocument();
+    });
+
+    it("offers Save, Discard and Cancel when the whole window is closing", async () => {
+      const user = userEvent.setup();
+      const handlers = renderDialogs({ pendingCloseRequest: { type: "window" } });
+
+      const dialog = screen.getByRole("alertdialog", { name: "Save changes before closing?" });
+      expect(within(dialog).getByText(/before closing Markora/)).toBeInTheDocument();
+      expect(within(dialog).getByRole("button", { name: "Cancel" })).toBeInTheDocument();
+      expect(within(dialog).getByRole("button", { name: "Discard" })).toBeInTheDocument();
+
+      await user.click(within(dialog).getByRole("button", { name: "Save" }));
+      expect(handlers.onSaveAndClose).toHaveBeenCalledOnce();
+    });
+
+    it("has no Save button when only tabs are closing", () => {
+      renderDialogs({ pendingCloseRequest: { type: "all" } });
+
+      expect(screen.queryByRole("button", { name: "Save" })).not.toBeInTheDocument();
     });
 
     it("discards when confirmed", async () => {

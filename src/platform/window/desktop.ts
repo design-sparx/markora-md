@@ -22,6 +22,15 @@ export const desktopWindowAdapter: WindowAdapter = {
     await (await currentWindow()).close();
   },
 
+  async onCloseRequested(listener) {
+    return (await currentWindow()).onCloseRequested((event) => listener(event));
+  },
+
+  // close() raises a close request again, so a confirmed close has to destroy the window instead.
+  async destroy() {
+    await (await currentWindow()).destroy();
+  },
+
   async isMaximized() {
     return (await currentWindow()).isMaximized();
   },

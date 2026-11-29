@@ -4,8 +4,8 @@ import { useDocumentStore } from "../../store/document";
 interface ShortcutHandlers {
   onNew: () => void;
   onOpen: () => void | Promise<void>;
-  onSave: () => void | Promise<void>;
-  onSaveAs: () => void | Promise<void>;
+  onSave: () => unknown;
+  onSaveAs: () => unknown;
   /** Ctrl/Cmd+K or Ctrl/Cmd+Shift+P. */
   onCommandPalette?: () => void;
   /** Ctrl/Cmd+Shift+F. */

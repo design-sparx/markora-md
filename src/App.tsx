@@ -111,7 +111,7 @@ export default function App() {
   const line = useEditorStatusState((state) => state.line);
   const column = useEditorStatusState((state) => state.column);
 
-  const { fileError, clearFileError, handleOpen, handleSave, handleAutosave, handleSaveAs, canSaveInPlace } =
+  const { fileError, clearFileError, handleOpen, handleSave, handleAutosave, handleSaveAs, saveAllDirty, canSaveInPlace } =
     useFileOperations(fileAdapter);
   const {
     pendingCloseRequest,
@@ -120,7 +120,8 @@ export default function App() {
     requestCloseCurrentTab,
     cancelPendingClose,
     confirmPendingClose,
-  } = useCloseConfirmation();
+    saveAndClose,
+  } = useCloseConfirmation({ saveAll: saveAllDirty });
   const { canInstall, install } = useInstallPrompt(isWeb);
   const { exportHtml, exportPdf } = useExport(fileAdapter);
 
@@ -467,6 +468,7 @@ export default function App() {
         pendingCloseRequest={pendingCloseRequest}
         onCancelClose={cancelPendingClose}
         onConfirmClose={confirmPendingClose}
+        onSaveAndClose={() => void saveAndClose()}
         shortcutsOpen={isKeyboardShortcutsOpen}
         onShortcutsOpenChange={setIsKeyboardShortcutsOpen}
         aboutOpen={isAboutDialogOpen}

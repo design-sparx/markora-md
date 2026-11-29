@@ -93,6 +93,8 @@ describe("TopBar", () => {
       minimize: vi.fn(async () => {}),
       toggleMaximize: vi.fn(async () => {}),
       close: vi.fn(async () => {}),
+      onCloseRequested: vi.fn(async () => () => {}),
+      destroy: vi.fn(async () => {}),
       isMaximized: vi.fn(async () => false),
       showSnapLayouts: vi.fn(async () => {}),
       onResized: vi.fn(async () => () => {}),

@@ -6,7 +6,7 @@ import { useSettingsStore } from "../../features/settings/settings-store";
 export const AUTOSAVE_DELAY_MS = 1500;
 
 interface AutosaveOptions {
-  save: () => void | Promise<void>;
+  save: () => unknown;
   /** Whether saving the active document needs no dialog or download. */
   canSaveInPlace: () => boolean;
 }

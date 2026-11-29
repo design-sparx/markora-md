@@ -33,6 +33,8 @@ interface AppDialogsProps {
   pendingCloseRequest: PendingCloseRequest;
   onCancelClose: () => void;
   onConfirmClose: () => void;
+  /** Saves everything, then closes the window. Only offered when the whole window is closing. */
+  onSaveAndClose: () => void;
   shortcutsOpen: boolean;
   onShortcutsOpenChange: (open: boolean) => void;
   aboutOpen: boolean;
@@ -47,6 +49,7 @@ export function AppDialogs({
   pendingCloseRequest,
   onCancelClose,
   onConfirmClose,
+  onSaveAndClose,
   shortcutsOpen,
   onShortcutsOpenChange,
   aboutOpen,
@@ -67,6 +70,7 @@ export function AppDialogs({
     ["Previous tab", ["Ctrl+Shift+Tab"]],
   ];
   const closingAll = pendingCloseRequest?.type === "all";
+  const closingWindow = pendingCloseRequest?.type === "window";
 
   return (
     <>
@@ -79,17 +83,21 @@ export function AppDialogs({
       >
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Discard unsaved changes?</AlertDialogTitle>
+            <AlertDialogTitle>{closingWindow ? "Save changes before closing?" : "Discard unsaved changes?"}</AlertDialogTitle>
             <AlertDialogDescription>
-              {closingAll
-                ? "Some open documents have unsaved edits. Discard them and close every tab?"
-                : "This document has unsaved edits. Discard them and close the tab?"}
+              {closingWindow
+                ? "Some open documents have unsaved edits. Save them before closing Markora?"
+                : closingAll
+                  ? "Some open documents have unsaved edits. Discard them and close every tab?"
+                  : "This document has unsaved edits. Discard them and close the tab?"}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <p className="text-sm text-muted-foreground">
-            {closingAll
-              ? "Closing all tabs will remove any unsaved changes across your open documents."
-              : "Closing this tab will remove any unsaved changes in the current document."}
+            {closingWindow
+              ? "Discarding closes Markora and removes any unsaved changes across your open documents."
+              : closingAll
+                ? "Closing all tabs will remove any unsaved changes across your open documents."
+                : "Closing this tab will remove any unsaved changes in the current document."}
           </p>
           <AlertDialogFooter>
             <AlertDialogCancel>Cancel</AlertDialogCancel>
@@ -104,6 +112,16 @@ export function AppDialogs({
             >
               Discard
             </AlertDialogAction>
+            {closingWindow ? (
+              <AlertDialogAction
+                onClick={(event) => {
+                  event.preventDefault();
+                  onSaveAndClose();
+                }}
+              >
+                Save
+              </AlertDialogAction>
+            ) : null}
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>

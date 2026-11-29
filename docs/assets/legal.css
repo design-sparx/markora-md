@@ -1,19 +1,21 @@
 /* Shared by privacy.html and terms.html. Mirrors the landing page tokens in index.html. */
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+/* Each token is light-dark(light, dark). color-scheme picks the side: the system setting by default, or the visitor's choice via data-theme (set by theme.js). */
+:root { color-scheme: light dark; }
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
 :root {
-  --paper: #f6f1e7; --paper-2: #efe8d9; --ink: #17150f; --ink-2: #4a463b; --ink-3: #6f6a5c;
-  --rule: #d9d0bc; --accent: #5b4bdb;
+  --paper: light-dark(#f6f1e7, #10121c); --paper-2: light-dark(#efe8d9, #171a29); --ink: light-dark(#17150f, #eceefb);
+  --ink-2: light-dark(#4a463b, #b3b7d1); --ink-3: light-dark(#6f6a5c, #8a8fae);
+  --rule: light-dark(#d9d0bc, #2a2f48); --accent: light-dark(#5b4bdb, #a79bff); --accent-ink: light-dark(#ffffff, #0b0d17);
   --font-display: 'Fraunces', Georgia, 'Times New Roman', serif;
   --font-ui: 'Geist', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   --font-mono: 'IBM Plex Mono', 'Cascadia Code', Consolas, monospace;
 }
-@media (prefers-color-scheme: dark) {
-  :root {
-    --paper: #10121c; --paper-2: #171a29; --ink: #eceefb; --ink-2: #b3b7d1; --ink-3: #8a8fae;
-    --rule: #2a2f48; --accent: #a79bff; --accent-ink: #0b0d17;
-  }
-}
-html { color-scheme: light dark; }
+.theme-toggle { display: inline-grid; place-items: center; width: 36px; height: 36px; border: 1px solid var(--rule); border-radius: 999px; background: transparent; color: var(--ink-2); cursor: pointer; }
+.theme-toggle:hover { border-color: var(--ink); color: var(--ink); }
+.back + .theme-toggle { margin-left: 16px; }
+.brand + .back { margin-left: auto; }
 body { font-family: var(--font-ui); font-size: 17px; line-height: 1.6; background: var(--paper); color: var(--ink); -webkit-font-smoothing: antialiased; }
 a { color: var(--accent); }
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: 4px; }

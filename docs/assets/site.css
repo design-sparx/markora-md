@@ -87,7 +87,7 @@ body {
   border: 1.5px solid var(--btn-border); background: var(--btn-bg); color: var(--btn-fg);
   transition: transform .15s ease, background .15s ease, color .15s ease, border-color .15s ease;
 }
-/* Every variant reacts the same way: its own colour change (below) plus a 1px lift. Flat while pressed; no movement if the visitor prefers reduced motion. */
+/* Every variant reacts the same way: it turns to the accent colour (primary fills with it, outline and ghost take it as border or text over a faint tint) and lifts 1px. Flat while pressed; no movement if the visitor prefers reduced motion. */
 .btn:hover { transform: translateY(-1px); }
 .btn:active { transform: none; }
 @media (prefers-reduced-motion: reduce) { .btn, .btn:hover { transition: none; transform: none; } }
@@ -96,10 +96,10 @@ body {
 .btn-primary:hover { --btn-bg: var(--accent); --btn-fg: var(--accent-ink); --btn-border: var(--accent); }
 
 .btn-outline { --btn-border: var(--rule); }
-.btn-outline:hover { --btn-bg: var(--paper-2); --btn-border: var(--ink); }
+.btn-outline:hover { --btn-bg: color-mix(in srgb, var(--accent) 10%, transparent); --btn-fg: var(--accent); --btn-border: var(--accent); }
 
 .btn-ghost { --btn-border: transparent; --btn-fg: var(--ink-2); }
-.btn-ghost:hover { --btn-bg: var(--paper-2); --btn-fg: var(--ink); }
+.btn-ghost:hover { --btn-bg: color-mix(in srgb, var(--accent) 10%, transparent); --btn-fg: var(--accent); }
 
 .btn-sm { padding: 10px 16px; font-size: 14px; }
 .btn-lg { padding: 16px 26px; font-size: 16px; }

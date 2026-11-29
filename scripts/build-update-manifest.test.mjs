@@ -8,7 +8,7 @@ import { buildUpdateManifest } from "./build-update-manifest.mjs";
 describe("buildUpdateManifest", () => {
   it("builds the Tauri updater manifest for windows-x86_64", () => {
     const url =
-      "https://kelvink96.github.io/markora/releases/1.5.0/Markora-MD_1.5.0.msi";
+      "https://design-sparx.github.io/markora-md/releases/1.5.0/Markora-MD_1.5.0.msi";
 
     expect(
       buildUpdateManifest({

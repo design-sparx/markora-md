@@ -23,7 +23,7 @@ $releaseDir = Join-Path "docs/releases" $Version
 $targetPath = Join-Path $releaseDir $targetName
 $manifestPath = "docs/releases.json"
 $latestPath = "docs/latest.json"
-$downloadUrl = "https://kelvink96.github.io/markora/releases/$Version/$targetName"
+$downloadUrl = "https://design-sparx.github.io/markora-md/releases/$Version/$targetName"
 
 New-Item -ItemType Directory -Force -Path $releaseDir | Out-Null
 Copy-Item -LiteralPath $SignedMsiPath -Destination $targetPath -Force

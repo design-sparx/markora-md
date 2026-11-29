@@ -17,7 +17,7 @@ This bumps `package.json`, `src-tauri/tauri.conf.json` and `src-tauri/Cargo.toml
 3. Creates the GitHub release with generated notes and the MSI as `Markora-MD_<version>.msi`.
 4. Signs the MSI for the in-app updater, writes `docs/latest.json` and pushes it to `main`.
 
-The landing page reads the latest GitHub release for the version, download link and notes. The app's updater reads `https://kelvink96.github.io/markora/latest.json`.
+The landing page reads the latest GitHub release for the version, download link and notes. The app's updater reads `https://design-sparx.github.io/markora-md/latest.json`.
 
 ## Required repository secrets
 

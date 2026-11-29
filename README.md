@@ -2,7 +2,7 @@
 
 Markora is a markdown editor available as both a native desktop app and a browser-based local-first web app.
 
-If you like it, a [star on GitHub](https://github.com/kelvink96/markora) helps other writers find it. Downloads are on the [releases page](https://github.com/kelvink96/markora/releases), and feedback is welcome as an [issue](https://github.com/kelvink96/markora/issues/new/choose).
+If you like it, a [star on GitHub](https://github.com/design-sparx/markora-md) helps other writers find it. Downloads are on the [releases page](https://github.com/design-sparx/markora-md/releases), and feedback is welcome as an [issue](https://github.com/design-sparx/markora-md/issues/new/choose).
 
 **Desktop** — built with Tauri v2, React, TypeScript, CodeMirror 6, Zustand, and Rust. Markdown rendering and file I/O happen in Rust.
 
@@ -228,4 +228,4 @@ The CLI needs two follow-ups in this project:
 
 ## License
 
-[MIT](LICENSE) © 2026 Kelvin Kiprop. See the [privacy policy](https://kelvink96.github.io/markora/privacy.html) and [terms of use](https://kelvink96.github.io/markora/terms.html).
+[MIT](LICENSE) © 2026 Kelvin Kiprop. See the [privacy policy](https://design-sparx.github.io/markora-md/privacy.html) and [terms of use](https://design-sparx.github.io/markora-md/terms.html).

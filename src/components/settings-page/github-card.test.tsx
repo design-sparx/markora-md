@@ -16,9 +16,9 @@ describe("GithubCard", () => {
   });
 
   it.each([
-    ["Star on GitHub", "https://github.com/kelvink96/markora"],
-    ["Releases", "https://github.com/kelvink96/markora/releases"],
-    ["Send feedback", "https://github.com/kelvink96/markora/issues/new/choose"],
+    ["Star on GitHub", "https://github.com/design-sparx/markora-md"],
+    ["Releases", "https://github.com/design-sparx/markora-md/releases"],
+    ["Send feedback", "https://github.com/design-sparx/markora-md/issues/new/choose"],
   ])("links %s to %s and opens it outside the app", async (name, href) => {
     render(<GithubCard />);
 

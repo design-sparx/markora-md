@@ -176,7 +176,7 @@ export function AppDialogs({
           </DialogHeader>
           <div className="flex flex-col items-start gap-2 text-sm">
             <p>Release notes are available on the releases page.</p>
-            <ExternalLink href="https://kelvink96.github.io/markora/versions">View all releases</ExternalLink>
+            <ExternalLink href="https://design-sparx.github.io/markora-md/versions">View all releases</ExternalLink>
           </div>
           <DialogFooter>
             <DialogClose asChild>

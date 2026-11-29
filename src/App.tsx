@@ -385,6 +385,7 @@ export default function App() {
       onViewModeChange={setViewMode}
       showSyntax={showSyntax}
       onShowSyntaxChange={setShowSyntax}
+      showDocumentName={settings.appearance.singleDocumentMode}
     />
   );
 

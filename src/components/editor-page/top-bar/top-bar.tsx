@@ -32,6 +32,8 @@ interface TopBarProps {
   /** Whether Write shows raw markdown; the toggle appears only in the Write view. */
   showSyntax?: boolean;
   onShowSyntaxChange?: (on: boolean) => void;
+  /** Single-document mode: with no tab strip, the bar carries the document's name and unsaved dot. */
+  showDocumentName?: boolean;
   /** Injected in tests; decides whether this bar is also the window's title bar. */
   windowAdapter?: WindowAdapter;
 }
@@ -49,10 +51,12 @@ export function TopBar({
   onViewModeChange,
   showSyntax = false,
   onShowSyntaxChange = () => {},
+  showDocumentName = false,
   windowAdapter = getWindowAdapter(),
 }: TopBarProps) {
   const hasActiveDocument = useDocumentStore((state) => Boolean(state.activeDocumentId));
   const filePath = useDocumentStore((state) => state.filePath);
+  const isDirty = useDocumentStore((state) => state.isDirty);
   // On desktop the OS title bar is off, so this bar is the title bar: its empty space moves the window.
   const isTitleBar = windowAdapter.hasCustomTitleBar;
   const resolvedTheme = useThemeStore((state) => state.resolvedTheme);
@@ -76,14 +80,23 @@ export function TopBar({
 
       {tabs ? <div className="order-last flex w-full min-w-0 items-center">{tabs}</div> : null}
 
-      {isTitleBar ? (
+      {isTitleBar || showDocumentName ? (
         <div
           className="-my-1.5 flex min-w-6 flex-1 items-center justify-center self-stretch text-xs text-muted-foreground"
-          data-tauri-drag-region
-          data-testid="top-bar-drag-region"
+          data-tauri-drag-region={isTitleBar || undefined}
+          data-testid={isTitleBar ? "top-bar-drag-region" : undefined}
         >
           {/* Not a drag target itself, so a press on the name still lands on the drag region. */}
-          {hasActiveDocument ? <span className="pointer-events-none truncate px-2">{getDisplayFileName(filePath)}</span> : null}
+          {hasActiveDocument ? (
+            <span className="pointer-events-none flex min-w-0 items-center gap-2 px-2">
+              <span className="truncate" data-testid="top-bar-document-name">
+                {getDisplayFileName(filePath)}
+              </span>
+              {showDocumentName && isDirty ? (
+                <span role="img" aria-label="Unsaved changes" className="inline-block size-1.5 shrink-0 rounded-full bg-primary" />
+              ) : null}
+            </span>
+          ) : null}
         </div>
       ) : null}
 

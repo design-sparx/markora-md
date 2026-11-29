@@ -12,6 +12,8 @@ export interface AppearanceSettings {
   showStatusBar: boolean;
   /** The row of formatting buttons under the title bar. */
   showFormattingToolbar: boolean;
+  /** Single-document mode: hides the tab strip. Off by default. */
+  singleDocumentMode: boolean;
 }
 
 export interface EditorSettings {
@@ -90,6 +92,7 @@ export const defaultSettings: MarkoraSettings = {
     editorLineHeight: 1.7,
     showStatusBar: true,
     showFormattingToolbar: true,
+    singleDocumentMode: false,
   },
   editor: {
     wordWrap: true,

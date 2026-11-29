@@ -203,6 +203,14 @@ export function renderControl(
           onCheckedChange={(showFormattingToolbar) => setAppearance({ showFormattingToolbar })}
         />
       );
+    case "singleDocumentMode":
+      return (
+        <Switch
+          id="setting-singleDocumentMode"
+          checked={appearance.singleDocumentMode}
+          onCheckedChange={(singleDocumentMode) => setAppearance({ singleDocumentMode })}
+        />
+      );
     case "fontSize":
       return (
         <FontSizeStepper

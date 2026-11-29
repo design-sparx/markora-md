@@ -60,7 +60,7 @@ describe("useCloseConfirmation: closing the window", () => {
 
   it("holds the window open and asks first when a tab has unsaved edits", async () => {
     seed([false, true]);
-    const { result } = renderHook(() => useCloseConfirmation({ saveAll: vi.fn(async () => true) }));
+    const { result } = renderHook(() => useCloseConfirmation({ saveAll: vi.fn(async () => true), saveDocumentById: vi.fn(async () => true) }));
     await waitFor(() => expect(adapter.onCloseRequested).toHaveBeenCalled());
 
     const event = requestClose();
@@ -72,7 +72,7 @@ describe("useCloseConfirmation: closing the window", () => {
 
   it("lets the window close when nothing is unsaved", async () => {
     seed([false, false]);
-    const { result } = renderHook(() => useCloseConfirmation({ saveAll: vi.fn(async () => true) }));
+    const { result } = renderHook(() => useCloseConfirmation({ saveAll: vi.fn(async () => true), saveDocumentById: vi.fn(async () => true) }));
     await waitFor(() => expect(adapter.onCloseRequested).toHaveBeenCalled());
 
     const event = requestClose();
@@ -84,7 +84,7 @@ describe("useCloseConfirmation: closing the window", () => {
   it("lets the window close when the confirmation setting is off", async () => {
     seed([true]);
     setConfirm(false);
-    renderHook(() => useCloseConfirmation({ saveAll: vi.fn(async () => true) }));
+    renderHook(() => useCloseConfirmation({ saveAll: vi.fn(async () => true), saveDocumentById: vi.fn(async () => true) }));
     await waitFor(() => expect(adapter.onCloseRequested).toHaveBeenCalled());
 
     expect(requestClose().preventDefault).not.toHaveBeenCalled();
@@ -92,7 +92,7 @@ describe("useCloseConfirmation: closing the window", () => {
 
   it("Discard closes the window", async () => {
     seed([true]);
-    const { result } = renderHook(() => useCloseConfirmation({ saveAll: vi.fn(async () => true) }));
+    const { result } = renderHook(() => useCloseConfirmation({ saveAll: vi.fn(async () => true), saveDocumentById: vi.fn(async () => true) }));
     await waitFor(() => expect(adapter.onCloseRequested).toHaveBeenCalled());
     requestClose();
     await waitFor(() => expect(result.current.pendingCloseRequest).not.toBeNull());
@@ -105,7 +105,7 @@ describe("useCloseConfirmation: closing the window", () => {
 
   it("Cancel keeps the window open", async () => {
     seed([true]);
-    const { result } = renderHook(() => useCloseConfirmation({ saveAll: vi.fn(async () => true) }));
+    const { result } = renderHook(() => useCloseConfirmation({ saveAll: vi.fn(async () => true), saveDocumentById: vi.fn(async () => true) }));
     await waitFor(() => expect(adapter.onCloseRequested).toHaveBeenCalled());
     requestClose();
     await waitFor(() => expect(result.current.pendingCloseRequest).not.toBeNull());
@@ -119,7 +119,7 @@ describe("useCloseConfirmation: closing the window", () => {
   it("Save closes the window once everything is saved", async () => {
     seed([true]);
     const saveAll = vi.fn(async () => true);
-    const { result } = renderHook(() => useCloseConfirmation({ saveAll }));
+    const { result } = renderHook(() => useCloseConfirmation({ saveAll, saveDocumentById: vi.fn(async () => true) }));
     await waitFor(() => expect(adapter.onCloseRequested).toHaveBeenCalled());
     requestClose();
     await waitFor(() => expect(result.current.pendingCloseRequest).not.toBeNull());
@@ -132,7 +132,7 @@ describe("useCloseConfirmation: closing the window", () => {
 
   it("Save keeps the window open when a save fails or is cancelled", async () => {
     seed([true]);
-    const { result } = renderHook(() => useCloseConfirmation({ saveAll: vi.fn(async () => false) }));
+    const { result } = renderHook(() => useCloseConfirmation({ saveAll: vi.fn(async () => false), saveDocumentById: vi.fn(async () => true) }));
     await waitFor(() => expect(adapter.onCloseRequested).toHaveBeenCalled());
     requestClose();
     await waitFor(() => expect(result.current.pendingCloseRequest).not.toBeNull());

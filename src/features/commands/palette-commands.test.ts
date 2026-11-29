@@ -34,6 +34,7 @@ function context(overrides: Partial<PaletteContext> = {}): PaletteContext {
       onOpenAbout: vi.fn(),
       onToggleStatusBar: vi.fn(),
       onToggleFormattingToolbar: vi.fn(),
+      onToggleTabs: vi.fn(),
       onToggleWordWrap: vi.fn(),
       onToggleLineNumbers: vi.fn(),
       onSetThemePreference: vi.fn(),
@@ -293,6 +294,16 @@ describe("view, theme, zoom and help commands", () => {
     expect(hidden.handlers.onToggleFormattingToolbar).toHaveBeenCalledTimes(1);
   });
 
+  it("shows Tabs checked unless single-document mode is on, and runs its toggle", () => {
+    const single = context({ appearance: { ...defaultSettings.appearance, singleDocumentMode: true } });
+
+    expect(byId("view.tabs", single)).toMatchObject({ label: "Tabs", checked: false });
+    expect(byId("view.tabs")?.checked).toBe(true);
+
+    byId("view.tabs", single)?.run();
+    expect(single.handlers.onToggleTabs).toHaveBeenCalledTimes(1);
+  });
+
   it("runs the toggle handlers", () => {
     const ctx = context();
 
@@ -332,7 +343,7 @@ describe("view, theme, zoom and help commands", () => {
     for (const id of ["view.theme.dark", "view.color-scheme.sepia", "view.zoom-in", "help.docs", "help.report-issue", "help.star", "help.releases", "help.tour", "app.palette"]) {
       expect(byId(id, ctx)?.enabled).toBe(true);
     }
-    for (const id of ["view.status-bar", "view.formatting-toolbar", "view.word-wrap", "view.line-numbers"]) {
+    for (const id of ["view.status-bar", "view.formatting-toolbar", "view.tabs", "view.word-wrap", "view.line-numbers"]) {
       expect(byId(id, ctx)?.enabled).toBe(false);
     }
   });

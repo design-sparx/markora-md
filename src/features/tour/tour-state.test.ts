@@ -106,4 +106,13 @@ describe("stopsForPlatform", () => {
     expect(without).toEqual(withToolbar.filter((target) => target !== '[data-tour="formatting-bar"]'));
     expect(stopsForPlatform(TOUR_STOPS, "desktop").map((s) => s.target)).toContain('[data-tour="formatting-bar"]');
   });
+
+  it("drops the tabs stop in single-document mode, and keeps it otherwise", () => {
+    const all = TOUR_STOPS.map((s) => s.target);
+    const single = stopsForPlatform(TOUR_STOPS, "desktop", { singleDocumentMode: true }).map((s) => s.target);
+
+    expect(single).not.toContain('[data-tour="tabs"]');
+    expect(single).toEqual(all.filter((target) => target !== '[data-tour="tabs"]'));
+    expect(stopsForPlatform(TOUR_STOPS, "desktop").map((s) => s.target)).toContain('[data-tour="tabs"]');
+  });
 });

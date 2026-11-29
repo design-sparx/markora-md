@@ -58,6 +58,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { getFileAdapter } from "./platform/files";
 import { getLinkAdapter } from "./platform/links";
 import { detectPlatform } from "./platform/runtime";
+import { replacingCurrentDocument } from "./app/single-document";
 import {
   GITHUB_DOCS_URL,
   GITHUB_RELEASES_URL,
@@ -111,17 +112,19 @@ export default function App() {
   const line = useEditorStatusState((state) => state.line);
   const column = useEditorStatusState((state) => state.column);
 
-  const { fileError, clearFileError, handleOpen, handleSave, handleAutosave, handleSaveAs, saveAllDirty, canSaveInPlace } =
+  const { fileError, clearFileError, handleOpen, handleSave, handleAutosave, handleSaveAs, saveAllDirty, saveDocumentById, canSaveInPlace } =
     useFileOperations(fileAdapter);
   const {
     pendingCloseRequest,
     requestCloseTab,
     requestCloseAllTabs,
     requestCloseCurrentTab,
+    requestReplace,
+    requestCloseOtherDocuments,
     cancelPendingClose,
     confirmPendingClose,
     saveAndClose,
-  } = useCloseConfirmation({ saveAll: saveAllDirty });
+  } = useCloseConfirmation({ saveAll: saveAllDirty, saveDocumentById });
   const { canInstall, install } = useInstallPrompt(isWeb);
   const { exportHtml, exportPdf } = useExport(fileAdapter);
 
@@ -132,11 +135,16 @@ export default function App() {
   useDocumentTitle();
   useAutosave({ save: handleAutosave, canSaveInPlace });
   const sessionRestored = useSessionRestore(fileAdapter, !isWeb);
-  useExternalOpen(fileAdapter, sessionRestored);
+  useExternalOpen(fileAdapter, sessionRestored, requestReplace);
 
   const handleNew = useCallback(() => {
-    newDocument(useSettingsStore.getState().settings.authoring.newDocumentTemplate);
-  }, [newDocument]);
+    requestReplace(() =>
+      replacingCurrentDocument(() => newDocument(useSettingsStore.getState().settings.authoring.newDocumentTemplate)),
+    );
+  }, [newDocument, requestReplace]);
+
+  // Asks first (single-document mode, unsaved edits) so the file picker never opens for an Open that gets cancelled.
+  const handleOpenGuarded = useCallback(() => requestReplace(handleOpen), [handleOpen, requestReplace]);
 
   // Focus belongs to Write in an open document; anywhere else the shortcut and the command do nothing.
   const handleToggleFocus = useCallback(() => {
@@ -153,6 +161,19 @@ export default function App() {
     );
   }, []);
 
+  /** Turning it on closes the other documents first, so it waits for the confirmation and any unsaved prompts. */
+  const setSingleDocumentMode = useCallback(
+    (enabled: boolean) => {
+      const apply = () => {
+        updateAppearance({ singleDocumentMode: enabled });
+        void persistCurrentSettings();
+      };
+      if (enabled) requestCloseOtherDocuments(apply);
+      else apply();
+    },
+    [persistCurrentSettings, requestCloseOtherDocuments, updateAppearance],
+  );
+
   // Reads the store, not a closure: a fast Ctrl+wheel fires several steps before a re-render.
   const handleZoom = useCallback(
     (direction: ZoomDirection) => {
@@ -166,7 +187,7 @@ export default function App() {
     onZoom: handleZoom,
     onToggleFocus: handleToggleFocus,
     onNew: handleNew,
-    onOpen: handleOpen,
+    onOpen: handleOpenGuarded,
     onSave: handleSave,
     onSaveAs: handleSaveAs,
     // The palette acts on the workspace, so it is not offered from the settings screen.
@@ -209,10 +230,22 @@ export default function App() {
     void persistCurrentSettings();
   }, [persistCurrentSettings, toggleTheme, updateAppearance]);
 
-  const handleOpenRecent = useCallback((projectId: string, documentId: string) => {
-    selectProject(projectId);
-    selectDocument(documentId);
-  }, [selectProject, selectDocument]);
+  // A recent can belong to another project, so in single-document mode it replaces the current document too.
+  const handleOpenRecent = useCallback(
+    (projectId: string, documentId: string) => {
+      // The document already on screen: nothing to replace, so no prompt.
+      const { activeProjectId, activeDocumentId } = useDocumentStore.getState();
+      if (projectId === activeProjectId && documentId === activeDocumentId) return;
+
+      requestReplace(() =>
+        replacingCurrentDocument(() => {
+          selectProject(projectId);
+          selectDocument(documentId);
+        }),
+      );
+    },
+    [requestReplace, selectProject, selectDocument],
+  );
 
   const hasOpenDocuments = openDocuments.length > 0;
   // Derived rather than trusted from the store: if Focus can't apply (no document, another screen, another
@@ -275,7 +308,7 @@ export default function App() {
     update: { status: updateStatus, version: updateVersion },
     handlers: {
       onNew: handleNew,
-      onOpen: () => void handleOpen(),
+      onOpen: handleOpenGuarded,
       onSave: () => void handleSave(),
       onSaveAs: () => void handleSaveAs(),
       onCloseTab: requestCloseCurrentTab,
@@ -310,6 +343,7 @@ export default function App() {
         updateAppearance({ showFormattingToolbar: !settings.appearance.showFormattingToolbar });
         void persistCurrentSettings();
       },
+      onToggleTabs: () => setSingleDocumentMode(!settings.appearance.singleDocumentMode),
       onToggleWordWrap: () => {
         updateEditor({ wordWrap: !settings.editor.wordWrap });
         void persistCurrentSettings();
@@ -337,7 +371,7 @@ export default function App() {
     },
   };
 
-  const tabStrip = hasOpenDocuments ? (
+  const tabStrip = hasOpenDocuments && !settings.appearance.singleDocumentMode ? (
     <TabStrip
       tabs={openDocuments}
       activeTabId={activeDocumentId}
@@ -363,6 +397,7 @@ export default function App() {
       onViewModeChange={setViewMode}
       showSyntax={showSyntax}
       onShowSyntaxChange={setShowSyntax}
+      showDocumentName={settings.appearance.singleDocumentMode}
     />
   );
 
@@ -377,8 +412,15 @@ export default function App() {
         onPickFolder={fileAdapter.pickFolder}
         folderExists={fileAdapter.folderExists}
         onChangeAppearance={(appearance) => {
-          updateAppearance(appearance);
-          void persistCurrentSettings();
+          const { singleDocumentMode, ...rest } = appearance;
+          if (singleDocumentMode === settings.appearance.singleDocumentMode) {
+            updateAppearance(appearance);
+            void persistCurrentSettings();
+          } else {
+            // Applied (and persisted) by setSingleDocumentMode once the other documents are dealt with.
+            updateAppearance(rest);
+            setSingleDocumentMode(singleDocumentMode);
+          }
         }}
         onChangeEditor={(editor) => {
           updateEditor(editor);
@@ -451,7 +493,7 @@ export default function App() {
       ) : (
         <EmptyWorkspaceState
           onNewDocument={handleNew}
-          onOpenFile={() => void handleOpen()}
+          onOpenFile={handleOpenGuarded}
           openFileLabel={fileAdapter.supportsFileImport() ? "Import files" : "Open file"}
         />
       )

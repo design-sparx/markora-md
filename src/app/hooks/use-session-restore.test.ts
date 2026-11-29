@@ -22,9 +22,18 @@ function adapter(files: Record<string, string>): FileAdapter {
   };
 }
 
-function setSettings({ restore, hydrated = true }: { restore: boolean; hydrated?: boolean }) {
+function setSettings({
+  restore,
+  hydrated = true,
+  single = false,
+}: {
+  restore: boolean;
+  hydrated?: boolean;
+  single?: boolean;
+}) {
   const settings = createDefaultSettings();
   settings.files.restorePreviousSession = restore;
+  settings.appearance.singleDocumentMode = single;
   useSettingsStore.setState({ isHydrated: hydrated, settings });
 }
 
@@ -172,5 +181,65 @@ describe("useSessionRestore", () => {
 
     expect(files.readFile).not.toHaveBeenCalled();
     expect(loadSession().openPaths).toEqual(["/a.md"]);
+  });
+
+  describe("in single-document mode", () => {
+    it("reopens only the document that was active", async () => {
+      saveSession({ openPaths: ["/a.md", "/b.md", "/c.md"], activePath: "/b.md" });
+      setSettings({ restore: true, single: true });
+      const files = adapter({ "/a.md": "# A", "/b.md": "# B", "/c.md": "# C" });
+
+      renderHook(() => useSessionRestore(files, true));
+
+      await waitFor(() => expect(openPaths()).toEqual(["/b.md"]));
+      expect(useDocumentStore.getState().content).toBe("# B");
+      expect(files.readFile).not.toHaveBeenCalledWith("/a.md");
+    });
+
+    it("shows the empty state when the active file can't be read, rather than opening another", async () => {
+      saveSession({ openPaths: ["/a.md", "/gone.md"], activePath: "/gone.md" });
+      setSettings({ restore: true, single: true });
+
+      const { result } = renderHook(() => useSessionRestore(adapter({ "/a.md": "# A" }), true));
+
+      await waitFor(() => expect(result.current).toBe(true));
+      expect(openPaths()).toEqual([]);
+    });
+
+    it("leaves the saved session intact so turning the mode off restores every tab", async () => {
+      saveSession({ openPaths: ["/a.md", "/b.md"], activePath: "/b.md" });
+      setSettings({ restore: true, single: true });
+
+      renderHook(() => useSessionRestore(adapter({ "/a.md": "# A", "/b.md": "# B" }), true));
+      await waitFor(() => expect(openPaths()).toEqual(["/b.md"]));
+      await act(async () => {});
+
+      expect(loadSession()).toEqual({ openPaths: ["/a.md", "/b.md"], activePath: "/b.md" });
+    });
+
+    it("keeps the saved session intact when the active file is gone", async () => {
+      saveSession({ openPaths: ["/a.md", "/gone.md"], activePath: "/gone.md" });
+      setSettings({ restore: true, single: true });
+
+      const { result } = renderHook(() => useSessionRestore(adapter({ "/a.md": "# A" }), true));
+      await waitFor(() => expect(result.current).toBe(true));
+      await act(async () => {});
+
+      expect(loadSession().openPaths).toEqual(["/a.md", "/gone.md"]);
+    });
+
+    it("saves again once the user opens a different document", async () => {
+      saveSession({ openPaths: ["/a.md", "/b.md"], activePath: "/b.md" });
+      setSettings({ restore: true, single: true });
+      renderHook(() => useSessionRestore(adapter({ "/b.md": "# B" }), true));
+      await waitFor(() => expect(openPaths()).toEqual(["/b.md"]));
+
+      act(() => {
+        useDocumentStore.getState().closeAllDocuments();
+        useDocumentStore.getState().openDocument({ content: "x", filePath: "/new.md", isDirty: false });
+      });
+
+      await waitFor(() => expect(loadSession()).toEqual({ openPaths: ["/new.md"], activePath: "/new.md" }));
+    });
   });
 });

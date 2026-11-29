@@ -2,6 +2,8 @@ import { useEffect } from "react";
 import { toast } from "sonner";
 import type { FileAdapter } from "../../platform/files/types";
 import { useDocumentStore } from "../../store/document";
+import { useSettingsStore } from "../../features/settings/settings-store";
+import { replacingCurrentDocument, takeFirstOnly } from "../single-document";
 
 /** The file name at the end of a path, for messages. Handles both slash styles. */
 function baseName(path: string) {
@@ -13,10 +15,17 @@ function baseName(path: string) {
  * launched with ("Open with", double-click) and the ones a second launch forwards to this
  * already-running window. Each opens in its own tab and the last one is shown.
  *
+ * In single-document mode the first path replaces the current document (behind `requestReplace`, the
+ * unsaved-changes prompt) and a toast says how many others were skipped.
+ *
  * `ready` holds this back until the previous session has been restored, so the opened
  * file is the one left on screen instead of being replaced by the restored active tab.
  */
-export function useExternalOpen(fileAdapter: FileAdapter, ready: boolean) {
+export function useExternalOpen(
+  fileAdapter: FileAdapter,
+  ready: boolean,
+  requestReplace: (action: () => void | Promise<void>) => void,
+) {
   const openDocument = useDocumentStore((state) => state.openDocument);
 
   useEffect(() => {
@@ -26,6 +35,24 @@ export function useExternalOpen(fileAdapter: FileAdapter, ready: boolean) {
     let unsubscribe: (() => void) | undefined;
 
     async function openPaths(paths: string[]) {
+      if (paths.length === 0) return;
+
+      if (useSettingsStore.getState().settings.appearance.singleDocumentMode) {
+        const { first, announceSkipped } = takeFirstOnly(paths, baseName);
+        requestReplace(async () => {
+          try {
+            const content = await fileAdapter.readFile(first);
+            replacingCurrentDocument(() => openDocument({ content, filePath: first, isDirty: false }));
+          } catch (error) {
+            console.error(`open ${first} failed:`, error);
+            toast.error(`Could not open ${baseName(first)}`);
+            return;
+          }
+          announceSkipped();
+        });
+        return;
+      }
+
       // One at a time, so the tabs keep the order the files were given in.
       for (const path of paths) {
         try {
@@ -53,5 +80,5 @@ export function useExternalOpen(fileAdapter: FileAdapter, ready: boolean) {
       cancelled = true;
       unsubscribe?.();
     };
-  }, [fileAdapter, openDocument, ready]);
+  }, [fileAdapter, openDocument, ready, requestReplace]);
 }

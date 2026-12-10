@@ -83,6 +83,56 @@ describe("settings-store", () => {
 
     expect(useSettingsStore.getState().settings.authoring.newDocumentTemplate).toBe("# Draft");
   });
+
+  describe("snippets", () => {
+    it("starts with the default snippets", () => {
+      expect(useSettingsStore.getState().settings.authoring.snippets.length).toBeGreaterThan(0);
+    });
+
+    it("adds a snippet", () => {
+      const before = useSettingsStore.getState().settings.authoring.snippets.length;
+
+      useSettingsStore.getState().addSnippet({
+        id: "snippet.test",
+        label: "Test",
+        content: "test content",
+        keywords: ["t"],
+      });
+
+      const snippets = useSettingsStore.getState().settings.authoring.snippets;
+      expect(snippets).toHaveLength(before + 1);
+      expect(snippets.find((s) => s.id === "snippet.test")?.label).toBe("Test");
+    });
+
+    it("updates a snippet by id", () => {
+      useSettingsStore.getState().addSnippet({
+        id: "snippet.to-update",
+        label: "Before",
+        content: "old",
+        keywords: [],
+      });
+
+      useSettingsStore.getState().updateSnippet("snippet.to-update", { label: "After", content: "new" });
+
+      expect(useSettingsStore.getState().settings.authoring.snippets.find((s) => s.id === "snippet.to-update")).toMatchObject({
+        label: "After",
+        content: "new",
+      });
+    });
+
+    it("deletes a snippet by id", () => {
+      useSettingsStore.getState().addSnippet({
+        id: "snippet.to-delete",
+        label: "Gone",
+        content: "delete me",
+        keywords: [],
+      });
+
+      useSettingsStore.getState().deleteSnippet("snippet.to-delete");
+
+      expect(useSettingsStore.getState().settings.authoring.snippets.find((s) => s.id === "snippet.to-delete")).toBeUndefined();
+    });
+  });
 });
 
 describe("updateUpdates", () => {

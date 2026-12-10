@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   applySlashCommand,
   getSlashCommandContext,
+  matchAllSlashCommands,
   matchSlashCommands,
 } from "./slash-commands";
 
@@ -42,10 +43,42 @@ describe("slash commands", () => {
   });
 
   it("replaces the typed slash token with the selected markdown insertion", () => {
-    const result = applySlashCommand("Start /table here", 6, 12, "table");
+    const result = applySlashCommand(
+      "Start /table here",
+      6,
+      12,
+      matchSlashCommands("table")[0],
+    );
 
     expect(result.text).toContain("| Column | Value |");
     expect(result.text).not.toContain("/table");
     expect(result.selectionStart).toBe(6);
+  });
+
+  it("matches snippets by label and keyword", () => {
+    const snippets = [
+      { id: "s.1", label: "Signature", content: "\n\n---\n\nBest regards", keywords: ["sign off", "regards"] },
+      { id: "s.2", label: "Meeting notes", content: "# Meeting", keywords: ["meeting"] },
+    ];
+
+    const byLabel = matchAllSlashCommands("signature", snippets).map((c) => c.id);
+    expect(byLabel).toContain("s.1");
+    expect(byLabel).not.toContain("s.2");
+
+    const byKeyword = matchAllSlashCommands("regards", snippets).map((c) => c.id);
+    expect(byKeyword).toContain("s.1");
+  });
+
+  it("inserts snippet content in place of the slash token", () => {
+    const snippets = [
+      { id: "s.1", label: "Signature", content: "\n\n---\n\nBest regards", keywords: [] },
+    ];
+    const command = matchAllSlashCommands("signature", snippets)[0];
+
+    const result = applySlashCommand("Hi /sig", 3, 6, command);
+
+    expect(result.text).toBe("Hi \n\n---\n\nBest regardsg");
+    expect(result.selectionStart).toBe(3);
+    expect(result.selectionEnd).toBe(3 + "\n\n---\n\nBest regards".length);
   });
 });

@@ -12,6 +12,7 @@ function context(overrides: Partial<PaletteContext> = {}): PaletteContext {
     showOutline: false,
     appearance: { ...defaultSettings.appearance },
     editor: { ...defaultSettings.editor },
+    snippets: defaultSettings.authoring.snippets,
     updatesSupported: true,
     handlers: {
       onNew: vi.fn(),
@@ -29,6 +30,7 @@ function context(overrides: Partial<PaletteContext> = {}): PaletteContext {
       onToggleFocus: vi.fn(),
       onFormat: vi.fn(),
       onEditAction: vi.fn(),
+      onInsertSnippet: vi.fn(),
       onOpenShortcuts: vi.fn(),
       onOpenReleaseNotes: vi.fn(),
       onOpenAbout: vi.fn(),

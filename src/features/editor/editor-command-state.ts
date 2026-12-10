@@ -6,6 +6,8 @@ export type EditorEditAction = "undo" | "redo" | "cut" | "copy" | "paste" | "sel
 interface EditorCommandState {
   runToolbarAction: (action: MarkdownToolbarAction) => void;
   runEditAction: (action: EditorEditAction) => Promise<void>;
+  /** Inserts plain text at the cursor (replacing the selection), used for snippet insertion. */
+  insertText: (text: string) => void;
   /** Moves the cursor to the start of a (1-based) line and scrolls it into view. */
   goToLine: (line: number) => void;
   /** Puts the keyboard focus in the editor. */
@@ -16,18 +18,21 @@ interface EditorCommandState {
   setMoveSection: (handler: (fromIndex: number, slot: number) => void) => void;
   setFocusEditor: (handler: () => void) => void;
   setGoToLine: (handler: (line: number) => void) => void;
-  setRunEditAction: (handler: (action: EditorEditAction) => Promise<void> | void) => void;
+  setRunEditAction: (runEditAction: (action: EditorEditAction) => Promise<void> | void) => void;
+  setInsertText: (handler: (text: string) => void) => void;
 }
 
 export const useEditorCommandState = create<EditorCommandState>((set) => ({
   runToolbarAction: () => {},
   runEditAction: async () => {},
+  insertText: () => {},
   goToLine: () => {},
-  setGoToLine: (goToLine) => set({ goToLine }),
   focusEditor: () => {},
-  setFocusEditor: (focusEditor) => set({ focusEditor }),
   moveSection: () => {},
+  setGoToLine: (goToLine) => set({ goToLine }),
+  setFocusEditor: (focusEditor) => set({ focusEditor }),
   setMoveSection: (moveSection) => set({ moveSection }),
   setRunToolbarAction: (runToolbarAction) => set({ runToolbarAction }),
   setRunEditAction: (runEditAction) => set({ runEditAction: async (action) => runEditAction(action) }),
+  setInsertText: (insertText) => set({ insertText }),
 }));

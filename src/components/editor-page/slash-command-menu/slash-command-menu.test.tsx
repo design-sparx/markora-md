@@ -37,7 +37,12 @@ describe("SlashCommandMenu", () => {
 
     fireEvent.click(screen.getByRole("option", { name: /table/i }));
 
-    expect(onSelect).toHaveBeenCalledWith("table");
+    expect(onSelect).toHaveBeenCalledWith({
+      id: "table",
+      label: "Table",
+      description: "Insert a markdown table",
+      aliases: ["tbl"],
+    });
   });
 
   // The editor keeps focus and points at the highlighted option, so options are not Tab stops of their own.

@@ -20,7 +20,7 @@ import { applyMarkdownToolbarAction, type MarkdownToolbarAction } from "../../..
 import {
   applySlashCommand,
   getSlashCommandContext,
-  matchSlashCommands,
+  matchAllSlashCommands,
   type SlashCommandDefinition,
 } from "../../../features/editor/slash-commands";
 import { useEditorStatusState } from "../../../features/workspace/editor-status-state";
@@ -80,6 +80,7 @@ export function EditorPane({ theme, live = false, focusDim = false }: EditorPane
   const editorSettings = useSettingsStore((state) => state.settings.editor);
   const editorFontSize = useSettingsStore((state) => state.settings.appearance.editorFontSize);
   const editorLineHeight = useSettingsStore((state) => state.settings.appearance.editorLineHeight);
+  const snippets = useSettingsStore((state) => state.settings.authoring.snippets);
   const lineNumbers = editorSettings.lineNumbers;
   // Holds the settings-driven extensions so they can be swapped without rebuilding the editor.
   const settingsCompartment = useMemo(() => new Compartment(), []);
@@ -103,6 +104,7 @@ export function EditorPane({ theme, live = false, focusDim = false }: EditorPane
   const setCursorPosition = useEditorStatusState((state) => state.setCursorPosition);
   const setRunToolbarAction = useEditorCommandState((state) => state.setRunToolbarAction);
   const setRunEditAction = useEditorCommandState((state) => state.setRunEditAction);
+  const setInsertText = useEditorCommandState((state) => state.setInsertText);
   const setGoToLine = useEditorCommandState((state) => state.setGoToLine);
   const setFocusEditor = useEditorCommandState((state) => state.setFocusEditor);
   const setMoveSection = useEditorCommandState((state) => state.setMoveSection);
@@ -138,7 +140,7 @@ export function EditorPane({ theme, live = false, focusDim = false }: EditorPane
     view.focus();
   };
 
-  const applySelectedSlashCommand = (commandId: SlashCommandDefinition["id"]) => {
+  const applySelectedSlashCommand = (command: SlashCommandDefinition) => {
     const view = viewRef.current;
     if (!view || !slashMenu) return;
 
@@ -146,7 +148,7 @@ export function EditorPane({ theme, live = false, focusDim = false }: EditorPane
       view.state.doc.toString(),
       slashMenu.from,
       slashMenu.to,
-      commandId,
+      command,
     );
 
     applyEditResult(result.text, result.selectionStart, result.selectionEnd);
@@ -200,7 +202,7 @@ export function EditorPane({ theme, live = false, focusDim = false }: EditorPane
         if (!context) {
           setSlashMenu(null);
         } else {
-          const commands = matchSlashCommands(context.query);
+          const commands = matchAllSlashCommands(context.query, snippets);
           if (commands.length === 0) {
             setSlashMenu(null);
           } else {
@@ -349,6 +351,20 @@ export function EditorPane({ theme, live = false, focusDim = false }: EditorPane
   }, [setRunToolbarAction]);
 
   useEffect(() => {
+    setInsertText((text) => {
+      const view = viewRef.current;
+      if (!view) return;
+      const { from, to } = view.state.selection.main;
+      view.dispatch({
+        changes: { from, to, insert: text },
+        selection: { anchor: from + text.length, head: from + text.length },
+      });
+      view.focus();
+    });
+    return () => setInsertText(() => {});
+  }, [setInsertText]);
+
+  useEffect(() => {
     const runEditAction = async (
       action: "undo" | "redo" | "cut" | "copy" | "paste" | "selectAll" | "find" | "replace",
     ) => {
@@ -461,7 +477,7 @@ export function EditorPane({ theme, live = false, focusDim = false }: EditorPane
           event.preventDefault();
           const selectedCommand = slashMenu.commands[slashMenu.selectedIndex];
           if (selectedCommand) {
-            applySelectedSlashCommand(selectedCommand.id);
+            applySelectedSlashCommand(selectedCommand);
           }
         }
 

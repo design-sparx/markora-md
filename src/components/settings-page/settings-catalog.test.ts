@@ -77,7 +77,7 @@ describe("SETTINGS_CATALOG", () => {
 
   it("never reports the template as changed", () => {
     const defaults = createDefaultSettings();
-    const edited = { ...defaults, authoring: { newDocumentTemplate: "x" } };
+    const edited = { ...defaults, authoring: { ...defaults.authoring, newDocumentTemplate: "x" } };
     expect(find("template").isChanged(edited)).toBe(false);
   });
 });

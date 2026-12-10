@@ -55,6 +55,61 @@ describe("settings-schema", () => {
   });
 });
 
+describe("snippets", () => {
+  it("ships with three default snippets", () => {
+    expect(defaultSettings.authoring.snippets).toHaveLength(3);
+    expect(defaultSettings.authoring.snippets.map((snippet) => snippet.id)).toEqual([
+      "snippet.signature",
+      "snippet.meeting-notes",
+      "snippet.to-do-list",
+    ]);
+  });
+
+  it("keeps valid stored snippets", () => {
+    const stored = createDefaultSettings();
+    stored.authoring.snippets = [
+      { id: "s.1", label: "Mine", content: "mine", keywords: ["m"] },
+    ];
+
+    expect(normalizeSettings(stored).authoring.snippets).toEqual(stored.authoring.snippets);
+  });
+
+  it("drops malformed snippets and falls back to defaults when none remain", () => {
+    const result = normalizeSettings({
+      authoring: {
+        snippets: [
+          { id: "", label: "Bad", content: "x", keywords: [] },
+          { id: "s.1", label: 42, content: "x", keywords: [] },
+          { id: "s.2", label: "Good", content: "x", keywords: ["k"] },
+        ],
+      },
+    });
+
+    expect(result.authoring.snippets).toHaveLength(1);
+    expect(result.authoring.snippets[0].id).toBe("s.2");
+  });
+
+  it("de-duplicates snippets by id", () => {
+    const result = normalizeSettings({
+      authoring: {
+        snippets: [
+          { id: "s.1", label: "One", content: "a", keywords: [] },
+          { id: "s.1", label: "Two", content: "b", keywords: [] },
+        ],
+      },
+    });
+
+    expect(result.authoring.snippets).toHaveLength(1);
+    expect(result.authoring.snippets[0].label).toBe("One");
+  });
+
+  it("falls back to defaults when snippets is missing", () => {
+    const result = normalizeSettings({ authoring: { newDocumentTemplate: "# hi" } });
+
+    expect(result.authoring.snippets).toEqual(defaultSettings.authoring.snippets);
+  });
+});
+
 describe("default save folder", () => {
   it("is empty by default, which means the system default", () => {
     expect(createDefaultSettings().files.defaultSaveFolder).toBe("");

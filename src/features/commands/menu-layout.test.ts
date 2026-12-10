@@ -15,6 +15,7 @@ function allCommandIds() {
     showOutline: false,
     appearance: { ...defaultSettings.appearance },
     editor: { ...defaultSettings.editor },
+    snippets: defaultSettings.authoring.snippets,
     updatesSupported: true,
     handlers,
   };

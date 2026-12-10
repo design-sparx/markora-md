@@ -187,6 +187,15 @@ export const SETTINGS_CATALOG: SettingDefinition[] = [
     isChanged: () => false,
     reset: (settings) => settings,
   },
+  {
+    id: "snippets",
+    section: "writing",
+    label: "Snippets",
+    description: "Reusable blocks inserted with / in the editor and from the command palette.",
+    keywords: ["snippet", "boilerplate", "insert", "text", "template"],
+    isChanged: () => false,
+    reset: (settings) => settings,
+  },
 ];
 
 export function filterSettings(

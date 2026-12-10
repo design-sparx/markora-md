@@ -97,8 +97,19 @@ pub struct FileSettings {
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "camelCase")]
+pub struct Snippet {
+    pub id: String,
+    pub label: String,
+    pub content: String,
+    pub keywords: Vec<String>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "camelCase")]
 pub struct AuthoringDefaults {
     pub new_document_template: String,
+    #[serde(default)]
+    pub snippets: Vec<Snippet>,
 }
 
 #[derive(Debug, Clone, Default, Serialize, Deserialize, PartialEq, Eq)]
@@ -181,6 +192,26 @@ pub fn default_settings() -> MarkoraSettings {
         authoring: AuthoringDefaults {
             new_document_template: "# Welcome to Markora\n\nStart writing your markdown here...\n"
                 .into(),
+            snippets: vec![
+                Snippet {
+                    id: "snippet.signature".into(),
+                    label: "Signature".into(),
+                    content: "\n\n---\n\nBest regards".into(),
+                    keywords: vec!["sign off".into(), "closing".into(), "regards".into()],
+                },
+                Snippet {
+                    id: "snippet.meeting-notes".into(),
+                    label: "Meeting notes".into(),
+                    content: "# Meeting\n\n## Attendees\n\n## Agenda\n\n## Notes\n\n## Action items\n\n- [ ]".into(),
+                    keywords: vec!["meeting".into(), "agenda".into(), "minutes".into()],
+                },
+                Snippet {
+                    id: "snippet.to-do-list".into(),
+                    label: "To-do list".into(),
+                    content: "- [ ]".into(),
+                    keywords: vec!["todo".into(), "tasks".into(), "checklist".into()],
+                },
+            ],
         },
         onboarding: OnboardingSettings::default(),
         updates: UpdateSettings::default(),

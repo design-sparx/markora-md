@@ -12,7 +12,7 @@ interface SlashCommandMenuProps {
     top: number;
     left: number;
   };
-  onSelect: (id: SlashCommandDefinition["id"]) => void;
+  onSelect: (command: SlashCommandDefinition) => void;
 }
 
 /** The id of the option at `index`, so the editor can name it as its active descendant. */
@@ -38,7 +38,7 @@ export function SlashCommandMenu({ id = "slash-commands", commands, selectedInde
               "flex w-full cursor-pointer items-start justify-between gap-3 rounded-lg px-3 py-2 text-left transition-colors",
               index === selectedIndex ? "bg-accent text-accent-foreground" : "hover:bg-accent/60",
             )}
-            onClick={() => onSelect(command.id)}
+            onClick={() => onSelect(command)}
           >
             <span className="min-w-0">
               <span className="block text-sm font-medium leading-5">{command.label}</span>

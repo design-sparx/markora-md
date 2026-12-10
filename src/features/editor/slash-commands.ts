@@ -3,12 +3,15 @@ import {
   type MarkdownEditResult,
   type MarkdownToolbarAction,
 } from "./markdown-toolbar-actions";
+import type { Snippet } from "../../features/settings/settings-schema";
 
 export interface SlashCommandDefinition {
-  id: MarkdownToolbarAction;
+  id: string;
   label: string;
   description: string;
   aliases: string[];
+  /** When set, selecting this inserts the content in place of the slash token (a user snippet). */
+  content?: string;
 }
 
 export interface SlashCommandContext {
@@ -145,12 +148,55 @@ export function matchSlashCommands(query: string): SlashCommandDefinition[] {
   });
 }
 
+export function matchSnippets(query: string, snippets: Snippet[]): SlashCommandDefinition[] {
+  const normalizedQuery = query.trim().toLowerCase();
+
+  return snippets
+    .filter((snippet) => {
+      if (!normalizedQuery) return true;
+      const haystack = [snippet.label, ...snippet.keywords].join(" ").toLowerCase();
+      return haystack.includes(normalizedQuery);
+    })
+    .map((snippet) => ({
+      id: snippet.id,
+      label: snippet.label,
+      description: `Insert: ${snippet.content.split("\n")[0].slice(0, 60)}`,
+      aliases: snippet.keywords,
+      content: snippet.content,
+    }));
+}
+
+/** Every slash option that matches the query: built-in actions first, then user snippets. */
+export function matchAllSlashCommands(query: string, snippets: Snippet[]): SlashCommandDefinition[] {
+  return [...matchSlashCommands(query), ...matchSnippets(query, snippets)];
+}
+
+function applySnippet(
+  text: string,
+  from: number,
+  to: number,
+  content: string,
+): MarkdownEditResult {
+  const textWithoutToken = `${text.slice(0, from)}${text.slice(to)}`;
+  const nextText = `${textWithoutToken.slice(0, from)}${content}${textWithoutToken.slice(from)}`;
+
+  return {
+    text: nextText,
+    selectionStart: from,
+    selectionEnd: from + content.length,
+  };
+}
+
 export function applySlashCommand(
   text: string,
   from: number,
   to: number,
-  commandId: MarkdownToolbarAction,
+  command: SlashCommandDefinition,
 ): MarkdownEditResult {
+  if (command.content) {
+    return applySnippet(text, from, to, command.content);
+  }
+
   const textWithoutToken = `${text.slice(0, from)}${text.slice(to)}`;
-  return applyMarkdownToolbarAction(textWithoutToken, from, from, commandId);
+  return applyMarkdownToolbarAction(textWithoutToken, from, from, command.id as MarkdownToolbarAction);
 }

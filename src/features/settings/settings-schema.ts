@@ -38,8 +38,16 @@ export interface FileSettings {
   defaultSaveFolder: string;
 }
 
+export interface Snippet {
+  id: string;
+  label: string;
+  content: string;
+  keywords: string[];
+}
+
 export interface AuthoringDefaults {
   newDocumentTemplate: string;
+  snippets: Snippet[];
 }
 
 export interface OnboardingSettings {
@@ -82,6 +90,27 @@ export const PREVIEW_SCALES = [0.9, 1, 1.1, 1.25, 1.5];
 export const defaultNewDocumentTemplate =
   "# Welcome to Markora\n\nThis is a scratch note. In Write view it renders as you type, and the line you are on shows its raw markdown.\n\n## Try it\n\n- Select some text to format it, or type `/` for the command menu\n- Switch between Write, Side-by-side and Read with the buttons at the top right, and turn on Show syntax to see the raw markdown\n- Open the outline to jump between headings\n\n## Make it yours\n\n- [ ] Change the first heading to rename this note\n- [ ] Save with Ctrl+S\n- [ ] Pick a light or dark theme from the toolbar\n\n> Markdown is plain text, so your notes stay yours.\n\n```ts\nfunction hello() {\n  return \"Write first, refine later.\";\n}\n```\n";
 
+export const defaultSnippets: Snippet[] = [
+  {
+    id: "snippet.signature",
+    label: "Signature",
+    content: "\n\n---\n\nBest regards",
+    keywords: ["sign off", "closing", "regards"],
+  },
+  {
+    id: "snippet.meeting-notes",
+    label: "Meeting notes",
+    content: "# Meeting\n\n## Attendees\n\n## Agenda\n\n## Notes\n\n## Action items\n\n- [ ]",
+    keywords: ["meeting", "agenda", "minutes"],
+  },
+  {
+    id: "snippet.to-do-list",
+    label: "To-do list",
+    content: "- [ ]",
+    keywords: ["todo", "tasks", "checklist"],
+  },
+];
+
 export const defaultSettings: MarkoraSettings = {
   appearance: {
     theme: "system",
@@ -113,6 +142,7 @@ export const defaultSettings: MarkoraSettings = {
   },
   authoring: {
     newDocumentTemplate: defaultNewDocumentTemplate,
+    snippets: defaultSnippets,
   },
   onboarding: {
     tourVersion: 0,
@@ -150,6 +180,31 @@ function pick<T extends string>(value: T, allowed: readonly T[], fallback: T): T
 
 function clamp(value: number, min: number, max: number, fallback: number) {
   return Number.isFinite(value) ? Math.min(max, Math.max(min, value)) : fallback;
+}
+
+function isSnippet(value: unknown): value is Snippet {
+  if (!isRecord(value)) return false;
+  return (
+    typeof value.id === "string" &&
+    value.id.length > 0 &&
+    typeof value.label === "string" &&
+    value.label.length > 0 &&
+    typeof value.content === "string" &&
+    Array.isArray(value.keywords) &&
+    value.keywords.every((keyword) => typeof keyword === "string")
+  );
+}
+
+/** Keeps only well-formed snippets, de-duplicates by id, and falls back to the defaults when empty. */
+function normalizeSnippets(raw: unknown): Snippet[] {
+  const snippets = Array.isArray(raw) ? raw.filter(isSnippet) : [];
+  const seen = new Set<string>();
+  const unique = snippets.filter((snippet) => {
+    if (seen.has(snippet.id)) return false;
+    seen.add(snippet.id);
+    return true;
+  });
+  return unique.length > 0 ? unique : defaultSnippets;
 }
 
 /**
@@ -210,12 +265,15 @@ export function normalizeSettings(raw: unknown): MarkoraSettings {
     clamp(onboarding.tourVersion, 0, Number.MAX_SAFE_INTEGER, defaults.onboarding.tourVersion),
   );
 
+  const authoring = mergeKnown(defaults.authoring, source.authoring);
+  authoring.snippets = normalizeSnippets(authoring.snippets);
+
   return {
     appearance,
     editor: mergeKnown(defaults.editor, source.editor),
     preview,
     files,
-    authoring: mergeKnown(defaults.authoring, source.authoring),
+    authoring,
     onboarding,
     updates: mergeKnown(defaults.updates, source.updates),
   };

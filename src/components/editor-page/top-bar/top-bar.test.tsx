@@ -33,6 +33,7 @@ function renderBar({ context = {}, ...props }: BarProps & { context?: Partial<Pa
     showOutline: false,
     appearance: { ...defaultSettings.appearance },
     editor: { ...defaultSettings.editor },
+    snippets: defaultSettings.authoring.snippets,
     updatesSupported: true,
     handlers,
     ...context,

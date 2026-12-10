@@ -96,7 +96,9 @@ export default function App() {
   const goToLine = useEditorCommandState((state) => state.goToLine);
   const runToolbarAction = useEditorCommandState((state) => state.runToolbarAction);
   const runEditAction = useEditorCommandState((state) => state.runEditAction);
+  const insertText = useEditorCommandState((state) => state.insertText);
   const settings = useSettingsStore((state) => state.settings);
+  const snippets = useSettingsStore((state) => state.settings.authoring.snippets);
   const updateStatus = useUpdateStore((state) => state.status);
   const updateVersion = useUpdateStore((state) => state.update?.version ?? null);
   const hydrateSettings = useSettingsStore((state) => state.hydrate);
@@ -304,6 +306,7 @@ export default function App() {
     showOutline,
     appearance: settings.appearance,
     editor: settings.editor,
+    snippets,
     updatesSupported: !isWeb,
     update: { status: updateStatus, version: updateVersion },
     handlers: {
@@ -332,6 +335,10 @@ export default function App() {
       onToggleFocus: handleToggleFocus,
       onFormat: runToolbarAction,
       onEditAction: (action) => void runEditAction(action),
+      onInsertSnippet: (id) => {
+        const snippet = snippets.find((snippet) => snippet.id === id);
+        if (snippet) insertText(snippet.content);
+      },
       onOpenShortcuts: () => setIsKeyboardShortcutsOpen(true),
       onOpenReleaseNotes: () => setIsReleaseNotesOpen(true),
       onOpenAbout: () => setIsAboutDialogOpen(true),

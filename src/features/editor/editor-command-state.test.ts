@@ -3,7 +3,14 @@ import { useEditorCommandState } from "./editor-command-state";
 
 describe("editor-command-state", () => {
   beforeEach(() => {
-    useEditorCommandState.setState({ runToolbarAction: () => {}, runEditAction: async () => {}, focusEditor: () => {}, moveSection: () => {} });
+    useEditorCommandState.setState({
+      runToolbarAction: () => {},
+      runEditAction: async () => {},
+      focusEditor: () => {},
+      moveSection: () => {},
+      insertText: () => {},
+      goToLine: () => {},
+    });
   });
 
   it("runs the registered toolbar action handler", () => {
@@ -38,5 +45,12 @@ describe("editor-command-state", () => {
     useEditorCommandState.getState().setRunEditAction(handler);
     await useEditorCommandState.getState().runEditAction("selectAll");
     expect(handler).toHaveBeenCalledWith("selectAll");
+  });
+
+  it("runs the registered insert text handler", () => {
+    const handler = vi.fn();
+    useEditorCommandState.getState().setInsertText(handler);
+    useEditorCommandState.getState().insertText("hello");
+    expect(handler).toHaveBeenCalledWith("hello");
   });
 });

@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Search } from "lucide-react";
 import type {
   AppearanceSettings,
@@ -25,6 +25,7 @@ import { GithubCard } from "./github-card";
 import { UpdatesCard } from "./updates-card";
 import { SettingsSidebar } from "./settings-sidebar";
 import { TemplateDialog } from "./template-dialog";
+import { SnippetsDialog } from "./snippets-dialog";
 import { useSettingsPageState } from "./use-settings-page-state";
 import { PRIVACY_POLICY_URL, TERMS_URL } from "../../features/legal/legal-urls";
 
@@ -65,6 +66,7 @@ const UNLABELABLE_SETTINGS = new Set([
   "lineSpacing",
   "lineWidth",
   "template",
+  "snippets",
   "saveFolder",
 ]);
 
@@ -92,6 +94,7 @@ export function SettingsPage({
   const hasUnsavedChanges = useDocumentStore(selectHasUnsavedChanges);
   const searchRef = useRef<HTMLInputElement>(null);
   const isSearching = query.trim().length > 0;
+  const [isSnippetsOpen, setIsSnippetsOpen] = useState(false);
   const visible = filterSettings(SETTINGS_CATALOG, query, { desktop: canRestoreSession });
 
   const countLabel = `${visible.length} ${visible.length === 1 ? "setting" : "settings"}`;
@@ -146,6 +149,7 @@ export function SettingsPage({
 
   const renderRow = (definition: SettingDefinition) => {
     const isTemplate = definition.id === "template";
+    const isSnippets = definition.id === "snippets";
     const stacked = definition.id === "theme" || definition.id === "colorScheme";
     return (
       <SettingRow
@@ -160,6 +164,8 @@ export function SettingsPage({
       >
         {isTemplate ? (
           <TemplateDialog template={templateDraft} onSave={onSaveTemplate} />
+        ) : isSnippets ? (
+          <SnippetsDialog open={isSnippetsOpen} onOpenChange={setIsSnippetsOpen} />
         ) : (
           renderControl(definition.id, { settings, previewThemeMode, update, onPickFolder, folderExists })
         )}

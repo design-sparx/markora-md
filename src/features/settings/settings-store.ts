@@ -7,6 +7,7 @@ import {
   type MarkoraSettings,
   type OnboardingSettings,
   type PreviewSettings,
+  type Snippet,
   type UpdateSettings,
 } from "./settings-schema";
 
@@ -23,6 +24,9 @@ interface SettingsStore {
   updateUpdates: (updates: Partial<UpdateSettings>) => void;
   setTemplateDraft: (templateDraft: string) => void;
   saveTemplateDraft: () => void;
+  addSnippet: (snippet: Snippet) => void;
+  updateSnippet: (id: string, changes: Partial<Snippet>) => void;
+  deleteSnippet: (id: string) => void;
   reset: () => void;
 }
 
@@ -112,6 +116,38 @@ export const useSettingsStore = create<SettingsStore>()((set) => ({
         authoring: {
           ...state.settings.authoring,
           newDocumentTemplate: state.templateDraft,
+        },
+      },
+    })),
+  addSnippet: (snippet) =>
+    set((state) => ({
+      settings: {
+        ...state.settings,
+        authoring: {
+          ...state.settings.authoring,
+          snippets: [...state.settings.authoring.snippets, snippet],
+        },
+      },
+    })),
+  updateSnippet: (id, changes) =>
+    set((state) => ({
+      settings: {
+        ...state.settings,
+        authoring: {
+          ...state.settings.authoring,
+          snippets: state.settings.authoring.snippets.map((snippet) =>
+            snippet.id === id ? { ...snippet, ...changes } : snippet,
+          ),
+        },
+      },
+    })),
+  deleteSnippet: (id) =>
+    set((state) => ({
+      settings: {
+        ...state.settings,
+        authoring: {
+          ...state.settings.authoring,
+          snippets: state.settings.authoring.snippets.filter((snippet) => snippet.id !== id),
         },
       },
     })),

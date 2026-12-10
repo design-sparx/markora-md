@@ -1,5 +1,6 @@
 import type { EditorEditAction } from "../editor/editor-command-state";
 import type { MarkdownToolbarAction } from "../editor/markdown-toolbar-actions";
+import type { Snippet } from "../settings/settings-schema";
 import { COLOR_SCHEMES } from "../settings/color-schemes";
 import type { AppearanceSettings, ColorScheme, EditorSettings, ThemePreference } from "../settings/settings-schema";
 import type { UpdateStatus } from "../updates/update-store";
@@ -67,6 +68,8 @@ export interface PaletteHandlers {
   onOpenReleases: () => void;
   onTakeTour: () => void;
   onCheckForUpdates: () => void;
+  /** Inserts a user snippet into the editor. */
+  onInsertSnippet: (id: string) => void;
 }
 
 export interface PaletteContext {
@@ -82,6 +85,8 @@ export interface PaletteContext {
   /** The stored appearance settings: the theme preference (not the resolved theme), colour scheme, zoom and status bar. */
   appearance: AppearanceSettings;
   editor: EditorSettings;
+  /** User snippets offered as insert commands. */
+  snippets: Snippet[];
   /** False where the app cannot update itself (the web build); the command is then not offered. */
   updatesSupported: boolean;
   /** Where the in-app update is, so the update command can say what a click will do. Defaults to idle. */
@@ -145,6 +150,7 @@ export function buildAppCommands({
   showOutline,
   appearance,
   editor,
+  snippets,
   updatesSupported,
   update = { status: "idle", version: null },
   handlers,
@@ -183,6 +189,16 @@ export function buildAppCommands({
         group: "Format",
         keywords,
         run: () => handlers.onFormat(action),
+      }),
+    ),
+
+    ...snippets.map((snippet) =>
+      withEditor({
+        id: `snippet.insert.${snippet.id}`,
+        label: `Insert: ${snippet.label}`,
+        group: "Format",
+        keywords: snippet.keywords,
+        run: () => handlers.onInsertSnippet(snippet.id),
       }),
     ),
 

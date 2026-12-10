@@ -6,6 +6,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip
 import { Logo } from "../../logo";
 import { SyntaxToggle, ViewModeSwitcher } from "../view-mode-switcher";
 import type { AppCommand } from "../../../features/commands/palette-commands";
+import { MobileMenu } from "./mobile-menu";
 import { useThemeStore } from "../../../features/theme/theme-store";
 import { useUpdateStore } from "../../../features/updates/update-store";
 import type { WorkspaceViewMode } from "../../../features/workspace/workspace-state";
@@ -73,9 +74,12 @@ export function TopBar({
     >
       <div className="flex shrink-0 items-center gap-1.5" data-testid="top-bar-menu" data-tour="command-palette">
         <Logo size={24} showLabel={!hasActiveDocument} className="mx-1" />
-        <Menubar className="h-auto gap-0.5 border-0 bg-transparent p-0 shadow-none">
+        {/* On narrow screens the menubar is replaced by a hamburger that opens a bottom sheet of commands,
+            so the menu bar never crowds the title bar on a phone. */}
+        <Menubar className="hidden md:flex h-auto gap-0.5 border-0 bg-transparent p-0 shadow-none">
           <AppMenus commands={commands} recentFiles={recentFiles} onOpenRecent={onOpenRecent} updateAvailable={updateAvailable} />
         </Menubar>
+        <MobileMenu className="md:hidden" commands={commands} />
       </div>
 
       {tabs ? <div className="order-last flex w-full min-w-0 items-center">{tabs}</div> : null}

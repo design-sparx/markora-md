@@ -1,6 +1,6 @@
 import * as React from "react"
 import { Command as CommandPrimitive } from "cmdk"
-import { SearchIcon } from "lucide-react"
+import { IconSearch } from "@tabler/icons-react"
 
 import { cn } from "@/lib/utils"
 import {
@@ -55,7 +55,7 @@ function CommandDialog({
 function CommandInput({ className, ...props }: React.ComponentProps<typeof CommandPrimitive.Input>) {
   return (
     <div data-slot="command-input-wrapper" className="flex h-12 items-center gap-2 border-b px-3">
-      <SearchIcon aria-hidden="true" className="size-4 shrink-0 opacity-50" />
+      <IconSearch aria-hidden="true" className="size-4 shrink-0 opacity-50" />
       <CommandPrimitive.Input
         data-slot="command-input"
         className={cn(

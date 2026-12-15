@@ -1,8 +1,9 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi, beforeEach } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import axe from "axe-core";
 import { TabStrip } from "./tab-strip";
+import { TopBar } from "./top-bar/top-bar";
 import { FormattingBar } from "./formatting-toolbar/formatting-bar";
 import { ViewModeSwitcher } from "./view-mode-switcher/view-mode-switcher";
 import { SyntaxToggle } from "./view-mode-switcher/syntax-toggle";
@@ -16,6 +17,7 @@ import { buildAppCommands } from "../../features/commands/palette-commands";
 import { AppMenus } from "./top-bar/menu-renderer";
 import { Menubar } from "@/components/ui/menubar";
 import { useEditorCommandState } from "../../features/editor/editor-command-state";
+import { useDocumentStore } from "../../store/document";
 
 /** jsdom has no layout engine, so axe rules that need computed styles (colour contrast,
  * touch targets, visible focus, etc.) cannot run. Audit the rules that do run in jsdom:
@@ -67,13 +69,15 @@ describe("accessibility audit (#99)", () => {
           onNewTab={vi.fn()}
         />,
       );
-      // aria-required-children on tablist is a known limitation: each tab item is wrapped in a
-      // ContextMenu (for right-click rename/close), so the tablist contains wrapper divs plus
-      // the close buttons, not only `role="tab"` elements. The close buttons are explicitly
-      // labelled and reachable, so this rule is excluded here.
+      // NOTE: aria-required-children is the only expected violation. Each tab item wraps its
+      // tab button and close button in a div (via ContextMenuTrigger asChild) inside the
+      // tablist, so the tablist contains non-tab elements. Close buttons are explicitly
+      // labelled and reachable; fixing the tablist structure is a separate refactor.
       await audit(container).then((results) => {
-        const filtered = results.violations.filter((v) => v.id !== "aria-required-children");
-        expect(filtered, "TabStrip: axe violations").toEqual([]);
+        const structuralOnly = results.violations.filter((v) => v.id !== "aria-required-children");
+        expect(structuralOnly, "TabStrip: unexpected axe violations").toEqual([]);
+        const ariaRequired = results.violations.filter((v) => v.id === "aria-required-children");
+        expect(ariaRequired.length).toBeGreaterThan(0);
       });
     });
 
@@ -141,14 +145,20 @@ describe("accessibility audit (#99)", () => {
     it("keyboard: every formatting button is reachable and invokes its action", async () => {
       const user = userEvent.setup();
       const runToolbarAction = vi.fn();
-      useEditorCommandState.setState({ runToolbarAction });
-      render(<FormattingBar />);
+      useEditorCommandState.getState().setRunToolbarAction(runToolbarAction);
+      try {
+        render(<FormattingBar />);
 
-      const buttons = screen.getAllByRole("button");
-      expect(buttons.length).toBeGreaterThan(0);
-      for (const button of buttons) {
-        button.focus();
-        await user.keyboard("{Enter}");
+        const buttons = screen.getAllByRole("button");
+        expect(buttons.length).toBeGreaterThan(0);
+        for (const button of buttons) {
+          button.focus();
+          await user.keyboard("{Enter}");
+        }
+
+        expect(runToolbarAction).toHaveBeenCalled();
+      } finally {
+        useEditorCommandState.getState().setRunToolbarAction(() => {});
       }
     });
   });
@@ -205,12 +215,20 @@ describe("accessibility audit (#99)", () => {
     it("keyboard: type to filter, Enter runs, Esc closes", async () => {
       const user = userEvent.setup();
       const onOpenChange = vi.fn();
+      const runBold = commands[1].run;
       render(<CommandPalette open onOpenChange={onOpenChange} commands={commands} />);
 
+      // Type to filter, then Enter runs the highlighted command and closes the palette.
       await user.type(screen.getByPlaceholderText("Type a command..."), "bold");
       await user.keyboard("{Enter}");
-
+      expect(runBold).toHaveBeenCalledTimes(1);
       expect(onOpenChange).toHaveBeenCalledWith(false);
+
+      // Re-open and press Escape: palette closes without running anything.
+      render(<CommandPalette open onOpenChange={onOpenChange} commands={commands} />);
+      await user.keyboard("{Escape}");
+      expect(onOpenChange).toHaveBeenCalledWith(false);
+      expect(runBold).toHaveBeenCalledTimes(1);
     });
   });
 
@@ -278,6 +296,10 @@ describe("accessibility audit (#99)", () => {
   });
 
   describe("TopBar menubar", () => {
+    beforeEach(() => {
+      useDocumentStore.setState({ activeDocumentId: "doc-1" });
+    });
+
     const commandContext = {
       modifier: "Ctrl",
       hasActiveDocument: true,
@@ -293,12 +315,14 @@ describe("accessibility audit (#99)", () => {
     };
     const commands = buildAppCommands(commandContext as never);
 
-    it("passes axe: view mode switcher and theme toggle are named", async () => {
+    it("passes axe: real TopBar theme toggle and view mode switcher are named", async () => {
       const { container } = render(
-        <div>
-          <button onClick={vi.fn()} aria-label="Toggle theme" />
-          <ViewModeSwitcher value="split" onValueChange={vi.fn()} />
-        </div>,
+        <TopBar
+          viewMode="split"
+          commands={commands}
+          onViewModeChange={vi.fn()}
+          updatesSupported={false}
+        />,
       );
       await expectAccessible(container, "TopBar utilities");
     });

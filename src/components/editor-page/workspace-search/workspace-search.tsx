@@ -51,18 +51,22 @@ export function WorkspaceSearch({ onClose }: WorkspaceSearchProps) {
   const documents = useMemo(() => projects.flatMap((project) => project.documents), [projects]);
 
   const update = (changes: Partial<WorkspaceFindOptions>) => {
-    setOptions((current) => ({ ...current, ...changes }));
-    void runSearch();
+    const next = { ...options, ...changes };
+    setOptions(next);
+    void runSearch(next);
   };
 
-  const runSearch = useCallback(() => {
-    setResults(searchWorkspace(documents, options));
-  }, [documents, options]);
+  const runSearch = useCallback(
+    (nextOptions: WorkspaceFindOptions) => {
+      setResults(searchWorkspace(documents, nextOptions));
+    },
+    [documents],
+  );
 
   useEffect(() => {
-    runSearch();
+    runSearch(options);
     searchInput.current?.focus();
-  }, [runSearch]);
+  }, [runSearch, options]);
 
   const allDocuments = useCallback(() => {
     return useDocumentStore.getState().projects.flatMap((project) => project.documents);
@@ -114,19 +118,24 @@ export function WorkspaceSearch({ onClose }: WorkspaceSearchProps) {
       if (count === 0) continue;
 
       store.setDocumentContent(document.id, newContent);
-      totalFiles++;
-      totalMatches += count;
 
       if (document.filePath) {
         const filePath = document.filePath;
         writes.push(
           fileAdapter
             .writeFile(filePath, newContent)
-            .then(() => store.setDocumentClean(document.id))
+            .then(() => {
+              store.setDocumentClean(document.id);
+              totalFiles++;
+              totalMatches += count;
+            })
             .catch((error) => {
               toast.error(`Failed to save ${filePath}: ${error instanceof Error ? error.message : String(error)}`);
             }),
         );
+      } else {
+        totalFiles++;
+        totalMatches += count;
       }
     }
 

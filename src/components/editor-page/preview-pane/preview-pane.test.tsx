@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { PreviewPane } from "./preview-pane";
+import { PreviewPane, PREVIEW_RENDER_DELAY_MS } from "./preview-pane";
 import { useDocumentStore } from "../../../store/document";
 import { createDefaultSettings } from "../../../features/settings/settings-schema";
 import { useSettingsStore } from "../../../features/settings/settings-store";
@@ -158,6 +158,36 @@ describe("PreviewPane", () => {
 
     expect(link.isConnected).toBe(true);
     expect(screen.getByRole("link", { name: "a link" })).toBe(link);
+  });
+
+  it("coalesces rapid content changes into a single render (#96)", async () => {
+    vi.useFakeTimers();
+    try {
+      render(<PreviewPane />);
+      renderMock.mockClear();
+
+      await act(async () => {
+        vi.advanceTimersByTime(PREVIEW_RENDER_DELAY_MS);
+      });
+      expect(renderMock).toHaveBeenCalledTimes(1);
+      renderMock.mockClear();
+
+      // Rapid successive changes reset the debounce: nothing renders until typing pauses.
+      act(() => {
+        useDocumentStore.setState({ content: "# A" });
+        useDocumentStore.setState({ content: "# B" });
+        useDocumentStore.setState({ content: "# C" });
+      });
+      expect(renderMock).not.toHaveBeenCalled();
+
+      await act(async () => {
+        vi.advanceTimersByTime(PREVIEW_RENDER_DELAY_MS);
+      });
+      expect(renderMock).toHaveBeenCalledTimes(1);
+      expect(renderMock).toHaveBeenLastCalledWith("# C", { documentPath: null });
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   describe("syntax highlighting (#17)", () => {

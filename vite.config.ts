@@ -23,6 +23,11 @@ export default defineConfig(() => {
       target: tauriPlatform === "windows" ? "chrome105" : "safari13",
       minify,
       sourcemap: !!tauriDebug,
+      // KaTeX (262 kB), mermaid.core (670 kB), cynefin (659 kB) and the elk
+      // layout engine (1.5 MB) are loaded dynamically only when math or
+      // diagrams are present. They exceed the default 500 kB warning limit but
+      // are necessary third-party libraries, so raise the threshold.
+      chunkSizeWarningLimit: 2048,
     },
     test: {
       globals: true,

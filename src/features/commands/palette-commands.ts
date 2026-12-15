@@ -42,6 +42,8 @@ export interface PaletteHandlers {
   onCloseTab: () => void;
   onExportHtml: () => void;
   onExportPdf: () => void;
+  /** Opens the workspace-wide search panel. */
+  onFindInWorkspace: () => void;
   onOpenSettings: () => void;
   onToggleTheme: () => void;
   onToggleOutline: () => void;
@@ -181,6 +183,13 @@ export function buildAppCommands({
     edit("edit.select-all", "Select All", "selectAll", `${modifier}+A`),
     edit("edit.find", "Find", "find", `${modifier}+F`, ["search"]),
     edit("edit.replace", "Replace", "replace", `${modifier}+H`, ["substitute", "find and replace"]),
+    withDocument({
+      id: "edit.find-in-workspace",
+      label: "Find in Workspace",
+      group: "Edit",
+      keywords: ["search", "find in files", "grep"],
+      run: handlers.onFindInWorkspace,
+    }),
 
     ...FORMAT_COMMANDS.map(({ action, label, keywords }) =>
       withEditor({

@@ -47,6 +47,7 @@ import { useDocumentStore } from "./store/document";
 import { useThemeStore } from "./features/theme/theme-store";
 import { ErrorBanner } from "./components/editor-page/error-banner";
 import { CommandPalette } from "./components/editor-page/command-palette";
+import { WorkspaceSearch } from "./components/editor-page/workspace-search";
 import { buildAppCommands, buildPaletteCommands, type PaletteContext } from "./features/commands/palette-commands";
 import { stepZoom, type ZoomDirection } from "./features/settings/zoom";
 import { useUpdateStore } from "./features/updates/update-store";
@@ -74,6 +75,7 @@ export default function App() {
   const [isAboutDialogOpen, setIsAboutDialogOpen] = useState(false);
   const [isReleaseNotesOpen, setIsReleaseNotesOpen] = useState(false);
   const [isCommandPaletteOpen, setIsCommandPaletteOpen] = useState(false);
+  const [isWorkspaceSearchOpen, setIsWorkspaceSearchOpen] = useState(false);
   const newDocument = useDocumentStore((state) => state.newDocument);
   const recentDocuments = useDocumentStore((state) => state.recentDocuments);
   const selectProject = useDocumentStore((state) => state.selectProject);
@@ -377,6 +379,7 @@ export default function App() {
         if (snippet) insertText(snippet.content);
       },
       onOpenShortcuts: () => setIsKeyboardShortcutsOpen(true),
+      onFindInWorkspace: () => setIsWorkspaceSearchOpen((current) => !current),
       onOpenReleaseNotes: () => setIsReleaseNotesOpen(true),
       onOpenAbout: () => setIsAboutDialogOpen(true),
       onToggleStatusBar: () => {
@@ -579,6 +582,9 @@ export default function App() {
         // Built only while open, so it always reflects the current document, view mode and outline state.
         commands={isCommandPaletteOpen ? buildPaletteCommands(commandContext) : []}
       />
+      {isWorkspaceSearchOpen && (
+        <WorkspaceSearch onClose={() => setIsWorkspaceSearchOpen(false)} />
+      )}
       <TourPrompt
         // Only after the saved settings have loaded, so a returning user never sees it flash.
         open={isSettingsHydrated && activeScreen === "workspace" && shouldOfferTour(settings, tourState)}

@@ -1,4 +1,4 @@
-import { IconAlertCircle } from "@tabler/icons-react"
+import { IconAlertTriangle } from "@tabler/icons-react"
 import {
   AlertDialog,
   AlertDialogAction,
@@ -35,7 +35,7 @@ export function SettingsFooter({ version, privacyPolicyUrl, termsUrl, onResetAll
       <AlertDialog>
         <AlertDialogTrigger asChild>
           <Button variant="destructive">
-            <IconAlertCircle data-testid="settings-danger-icon" aria-hidden="true" />
+            <IconAlertTriangle data-testid="settings-danger-icon" aria-hidden="true" />
             Reset all settings
           </Button>
         </AlertDialogTrigger>

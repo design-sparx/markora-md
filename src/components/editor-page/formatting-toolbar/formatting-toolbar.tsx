@@ -6,7 +6,7 @@ import {
   IconItalic,
   IconLink,
   IconList,
-  IconListTree,
+  IconNumber,
   IconQuote,
   IconCode,
   IconStrikethrough,
@@ -64,7 +64,7 @@ export function FormattingToolbar({
     ],
     [
       { label: "Bullet list", icon: IconList, run: onBulletList },
-      { label: "Numbered list", icon: IconListTree, run: onOrderedList },
+      { label: "Numbered list", icon: IconNumber, run: onOrderedList },
       { label: "Task list", icon: IconCheckbox, run: onTaskList },
     ],
     [

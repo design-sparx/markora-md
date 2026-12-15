@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { IconRotate, IconArchive } from "@tabler/icons-react"
+import { IconRotate, IconDownload } from "@tabler/icons-react"
 import { defaultNewDocumentTemplate } from "../../features/settings/settings-schema";
 import { Button } from "@/components/ui/button";
 import {
@@ -64,7 +64,7 @@ export function TemplateDialog({ template, onSave }: TemplateDialogProps) {
               setOpen(false);
             }}
           >
-            <IconArchive aria-hidden="true" />
+            <IconDownload aria-hidden="true" />
             Save template
           </Button>
         </DialogFooter>

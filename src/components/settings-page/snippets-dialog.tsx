@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { IconPlus, IconRotate, IconArchive, IconTrash, IconX } from "@tabler/icons-react"
+import { IconPlus, IconRotate, IconDownload, IconTrash, IconX } from "@tabler/icons-react"
 import type { Snippet } from "../../features/settings/settings-schema";
 import { useSettingsStore } from "../../features/settings/settings-store";
 import { Button } from "@/components/ui/button";
@@ -197,7 +197,7 @@ export function SnippetsDialog({ open, onOpenChange }: SnippetsDialogProps) {
               Cancel
             </Button>
             <Button onClick={save}>
-              <IconArchive aria-hidden="true" />
+              <IconDownload aria-hidden="true" />
               {editing ? "Save" : "Add"}
             </Button>
           </DialogFooter>

@@ -1,4 +1,4 @@
-import { Copy, Minus, Square, X } from "lucide-react";
+import { IconCopy, IconMinus, IconSquare, IconX } from "@tabler/icons-react"
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { getWindowAdapter, type WindowAdapter } from "../../../platform/window";
@@ -54,7 +54,7 @@ export function WindowControls({ adapter = getWindowAdapter(), className }: Wind
   return (
     <div className={cn("flex shrink-0 self-stretch", className)} data-testid="window-controls">
       <CaptionButton label="Minimize" onClick={run(() => adapter.minimize(), "minimize")}>
-        <Minus />
+        <IconMinus />
       </CaptionButton>
       <CaptionButton
         label={maximized ? "Restore" : "Maximize"}
@@ -69,10 +69,10 @@ export function WindowControls({ adapter = getWindowAdapter(), className }: Wind
         }}
         onMouseLeave={cancelSnapLayouts}
       >
-        {maximized ? <Copy className="-scale-x-100" /> : <Square className="size-3!" />}
+        {maximized ? <IconCopy className="-scale-x-100" /> : <IconSquare className="size-3!" />}
       </CaptionButton>
       <CaptionButton label="Close" danger onClick={run(() => adapter.close(), "close")}>
-        <X />
+        <IconX />
       </CaptionButton>
     </div>
   );

@@ -1,6 +1,7 @@
-import { BookOpen, Columns2, PencilLine, type LucideIcon } from "lucide-react";
+import { IconBook, IconColumns2, IconPencil } from "@tabler/icons-react";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import type { Icon } from "@/components/ui/icon";
 import type { WorkspaceViewMode } from "../../../features/workspace/workspace-state";
 
 interface ViewModeSwitcherProps {
@@ -8,10 +9,10 @@ interface ViewModeSwitcherProps {
   onValueChange: (mode: WorkspaceViewMode) => void;
 }
 
-const modes: Array<{ value: WorkspaceViewMode; label: string; ariaLabel: string; icon: LucideIcon }> = [
-  { value: "write", label: "Write", ariaLabel: "Write view", icon: PencilLine },
-  { value: "split", label: "Side-by-side", ariaLabel: "Side-by-side view", icon: Columns2 },
-  { value: "read", label: "Read", ariaLabel: "Read view", icon: BookOpen },
+const modes: Array<{ value: WorkspaceViewMode; label: string; ariaLabel: string; icon: Icon }> = [
+  { value: "write", label: "Write", ariaLabel: "Write view", icon: IconPencil },
+  { value: "split", label: "Side-by-side", ariaLabel: "Side-by-side view", icon: IconColumns2 },
+  { value: "read", label: "Read", ariaLabel: "Read view", icon: IconBook },
 ];
 
 export function ViewModeSwitcher({ value, onValueChange }: ViewModeSwitcherProps) {

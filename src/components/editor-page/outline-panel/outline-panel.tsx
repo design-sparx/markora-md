@@ -14,7 +14,7 @@ import {
 } from "@dnd-kit/core";
 import { type SortingStrategy, SortableContext, sortableKeyboardCoordinates, useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { GripVertical, Heading as HeadingIcon, ListTree, X } from "lucide-react";
+import { IconGripVertical, IconHeading, IconListTree, IconX } from "@tabler/icons-react"
 import { type Ref, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Button } from "@/components/ui/button";
@@ -146,7 +146,7 @@ function SortableRow(props: RowProps) {
         aria-label={`Move section: ${props.heading.text}`}
         className="flex size-5 shrink-0 cursor-grab touch-none items-center justify-center rounded text-muted-foreground opacity-0 outline-none transition-opacity hover:text-foreground focus-visible:opacity-100 focus-visible:ring-[3px] focus-visible:ring-ring/50 group-hover:opacity-100 pointer-coarse:size-8 pointer-coarse:opacity-100"
       >
-        <GripVertical aria-hidden="true" className="size-3.5" />
+        <IconGripVertical aria-hidden="true" className="size-3.5" />
       </button>
       <RowContent {...props} />
     </li>
@@ -260,19 +260,19 @@ export function OutlinePanel({ headings, activeIndex, onSelect, onClose, wordCou
     <aside aria-label="Outline" data-tour="outline" className="flex h-full w-64 flex-col overflow-hidden rounded-xl border bg-card/80 shadow-sm backdrop-blur-sm">
       <div className="flex items-center justify-between gap-2 border-b px-3 py-2">
         <h2 className="flex items-center gap-2 text-sm font-semibold">
-          <ListTree aria-hidden="true" className="size-4 text-muted-foreground" />
+          <IconListTree aria-hidden="true" className="size-4 text-muted-foreground" />
           Outline
         </h2>
-        <Button type="button" variant="ghost" size="icon-xs" aria-label="Close outline" onClick={onClose}>
-          <X aria-hidden="true" />
-        </Button>
+          <Button type="button" variant="ghost" size="icon-xs" aria-label="Close outline" onClick={onClose}>
+            <IconX aria-hidden="true" />
+          </Button>
       </div>
 
       {headings.length === 0 ? (
         <Empty className="flex-none gap-3 p-4 md:p-6">
           <EmptyHeader>
             <EmptyMedia variant="icon" className="mb-1 size-9 [&_svg:not([class*='size-'])]:size-5">
-              <HeadingIcon aria-hidden="true" />
+              <IconHeading aria-hidden="true" />
             </EmptyMedia>
             <EmptyTitle className="text-sm">No headings yet</EmptyTitle>
             <EmptyDescription className="text-xs/relaxed">

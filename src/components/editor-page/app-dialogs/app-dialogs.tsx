@@ -1,5 +1,5 @@
 import { Fragment } from "react";
-import { Star } from "lucide-react";
+import { IconStar } from "@tabler/icons-react"
 import {
   AlertDialog,
   AlertDialogAction,
@@ -224,7 +224,7 @@ export function AppDialogs({
             </p>
             <div className="mt-2 flex flex-wrap gap-2">
               <ExternalLinkButton href={GITHUB_REPO_URL} variant="default">
-                <Star aria-hidden="true" />
+                <IconStar aria-hidden="true" />
                 Star on GitHub
               </ExternalLinkButton>
               <ExternalLinkButton href={GITHUB_FEEDBACK_URL}>Send feedback</ExternalLinkButton>

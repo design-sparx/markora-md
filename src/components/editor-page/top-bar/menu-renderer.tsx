@@ -1,4 +1,4 @@
-import { Clock } from "lucide-react";
+import { IconClock } from "@tabler/icons-react"
 import type { ReactNode } from "react";
 import {
   MenubarCheckboxItem,
@@ -97,7 +97,7 @@ export function AppMenus({ commands, recentFiles, onOpenRecent, updateAvailable 
           return (
             <MenubarSub key="recent">
               <MenubarSubTrigger>
-                <Clock className={ICON_CLASS} /> Open Recent
+                <IconClock className={ICON_CLASS} /> Open Recent
               </MenubarSubTrigger>
               <MenubarSubContent>
                 {recentFiles.length > 0 ? (

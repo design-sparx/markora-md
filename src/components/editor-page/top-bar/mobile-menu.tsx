@@ -1,4 +1,4 @@
-import { Command } from "lucide-react";
+import { IconCommand } from "@tabler/icons-react"
 import { cn } from "@/lib/utils";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
@@ -35,7 +35,7 @@ export function MobileMenu({ commands, className }: MobileMenuProps) {
       <Sheet>
         <SheetTrigger asChild>
           <Button variant="ghost" size="icon-sm" aria-label="Menu" data-testid="mobile-menu-button">
-            <Command className="size-5" aria-hidden="true" />
+            <IconCommand className="size-5" aria-hidden="true" />
             <span className="sr-only">Menu</span>
           </Button>
         </SheetTrigger>

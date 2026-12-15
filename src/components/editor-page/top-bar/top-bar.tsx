@@ -1,4 +1,4 @@
-import { Download, Moon, Sun } from "lucide-react";
+import { IconDownload, IconMoon, IconSun } from "@tabler/icons-react"
 import type { ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { Menubar } from "@/components/ui/menubar";
@@ -107,13 +107,13 @@ export function TopBar({
       <div className="ml-auto flex shrink-0 items-center gap-1.5" data-testid="top-bar-utilities">
         {canInstallApp ? (
           <Button size="sm" variant="outline" onClick={onInstallApp}>
-            <Download aria-hidden="true" /> Install app
+            <IconDownload aria-hidden="true" /> Install app
           </Button>
         ) : null}
         <Tooltip>
           <TooltipTrigger asChild>
             <Button variant="ghost" size="icon-sm" aria-label="Toggle theme" data-tour="theme" onClick={onThemeToggle}>
-              {resolvedTheme === "dark" ? <Sun aria-hidden="true" /> : <Moon aria-hidden="true" />}
+              {resolvedTheme === "dark" ? <IconSun aria-hidden="true" /> : <IconMoon aria-hidden="true" />}
             </Button>
           </TooltipTrigger>
           <TooltipContent>Toggle theme</TooltipContent>

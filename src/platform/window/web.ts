@@ -18,4 +18,8 @@ export const webWindowAdapter: WindowAdapter = {
   async onResized() {
     return () => {};
   },
+
+  async openWindow(url) {
+    window.open(url, "_blank");
+  },
 };

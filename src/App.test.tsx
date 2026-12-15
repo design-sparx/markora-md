@@ -6,6 +6,7 @@ import type { DndContextProps, DragEndEvent } from "@dnd-kit/core";
 import packageJson from "../package.json";
 import App from "./App";
 import { untitledStarterContent, useDocumentStore } from "./store/document";
+import { openDocumentInNewWindow } from "./app/single-document";
 import { CURRENT_TOUR_VERSION, createDefaultSettings } from "./features/settings/settings-schema";
 import { useSettingsStore } from "./features/settings/settings-store";
 import { useWorkspaceState } from "./features/workspace/workspace-state";
@@ -84,6 +85,14 @@ vi.mock("./platform/persistence/web", () => ({
   loadWorkspaceSnapshot: vi.fn().mockResolvedValue(null),
   saveWorkspaceSnapshot: vi.fn().mockResolvedValue(undefined),
 }));
+
+vi.mock("./app/single-document", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("./app/single-document")>();
+  return {
+    ...actual,
+    openDocumentInNewWindow: vi.fn(),
+  };
+});
 
 vi.mock("./app/app-shell", () => ({
   AppShell: ({
@@ -314,6 +323,7 @@ describe("App", () => {
     useWorkspaceState.setState({ viewMode: "write", showSyntax: false, focusMode: false });
     editorMounts.count = 0;
     vi.mocked(scrollPreviewToHeading).mockClear();
+    vi.mocked(openDocumentInNewWindow).mockClear();
     useThemeStore.setState({
       themePreference: "system",
       systemTheme: "light",
@@ -823,7 +833,7 @@ describe("App", () => {
 
     const openDocs = () => useDocumentStore.getState().openDocuments;
 
-    it("replaces a clean document with a new one and no prompt", async () => {
+    it("opens a new document in its own window instead of replacing the current one", async () => {
       const user = userEvent.setup();
       startWithOneDocument(false);
 
@@ -831,75 +841,80 @@ describe("App", () => {
       await user.click(screen.getByRole("button", { name: "new-from-menu" }));
 
       expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
+      expect(openDocumentInNewWindow).toHaveBeenCalledWith(null);
       expect(openDocs()).toHaveLength(1);
-      expect(openDocs()[0].id).not.toBe("document-2");
+      expect(openDocs()[0].id).toBe("document-2");
+      expect(useDocumentStore.getState().content).toBe("# Current");
     });
 
-    it("replaces a clean document with the opened file and no prompt", async () => {
+    it("opens the picked file in its own window instead of replacing the current one", async () => {
       const user = userEvent.setup();
       startWithOneDocument(false);
-      openMock.mockResolvedValue("D:\notes\other.md");
-      readFileMock.mockResolvedValue("# Other");
+      openMock.mockResolvedValue("D:\\notes\\other.md");
 
       render(<App />);
       await user.click(screen.getByRole("button", { name: "open-from-menu" }));
 
-      await waitFor(() => expect(useDocumentStore.getState().content).toBe("# Other"));
+      await waitFor(() => expect(openDocumentInNewWindow).toHaveBeenCalledWith("D:\\notes\\other.md"));
       expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
       expect(openDocs()).toHaveLength(1);
-      expect(openDocs()[0].filePath).toBe("D:\notes\other.md");
+      expect(openDocs()[0].id).toBe("document-2");
+      expect(useDocumentStore.getState().content).toBe("# Current");
     });
 
-    it("keeps an unsaved document when the prompt before New is cancelled", async () => {
+    it("opens a new document in its own window without prompting about unsaved edits", async () => {
       const user = userEvent.setup();
       startWithOneDocument(true);
 
       render(<App />);
       await user.click(screen.getByRole("button", { name: "new-from-menu" }));
-      expect(screen.getByRole("alertdialog")).toBeInTheDocument();
-      await user.click(screen.getByRole("button", { name: "Cancel" }));
 
+      expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
+      expect(openDocumentInNewWindow).toHaveBeenCalledWith(null);
       expect(openDocs()).toHaveLength(1);
       expect(openDocs()[0].id).toBe("document-2");
       expect(useDocumentStore.getState().isDirty).toBe(true);
     });
 
-    it("asks before the file picker and does not open one when cancelled", async () => {
+    it("opens the picked file in its own window without prompting about unsaved edits", async () => {
       const user = userEvent.setup();
       startWithOneDocument(true);
+      openMock.mockResolvedValue("D:\\notes\\other.md");
 
       render(<App />);
       await user.click(screen.getByRole("button", { name: "open-from-menu" }));
-      await user.click(screen.getByRole("button", { name: "Cancel" }));
 
-      expect(openMock).not.toHaveBeenCalled();
+      await waitFor(() => expect(openDocumentInNewWindow).toHaveBeenCalledWith("D:\\notes\\other.md"));
+      expect(openMock).toHaveBeenCalled();
       expect(openDocs()[0].id).toBe("document-2");
     });
 
-    it("replaces an unsaved document when the user discards it", async () => {
+    it("opens a new document in its own window without discarding unsaved edits", async () => {
       const user = userEvent.setup();
       startWithOneDocument(true);
 
       render(<App />);
       await user.click(screen.getByRole("button", { name: "new-from-menu" }));
-      await user.click(screen.getByRole("button", { name: "Discard" }));
 
-      expect(writeFileMock).not.toHaveBeenCalled();
+      expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
+      expect(openDocumentInNewWindow).toHaveBeenCalledWith(null);
       expect(openDocs()).toHaveLength(1);
-      expect(openDocs()[0].id).not.toBe("document-2");
+      expect(openDocs()[0].id).toBe("document-2");
+      expect(useDocumentStore.getState().isDirty).toBe(true);
     });
 
-    it("saves an unsaved document, then replaces it", async () => {
+    it("opens a new document in its own window without saving unsaved edits", async () => {
       const user = userEvent.setup();
       startWithOneDocument(true);
 
       render(<App />);
       await user.click(screen.getByRole("button", { name: "new-from-menu" }));
-      await user.click(screen.getByRole("button", { name: "Save" }));
 
-      await waitFor(() => expect(openDocs()[0].id).not.toBe("document-2"));
-      expect(writeFileMock).toHaveBeenCalledWith("D:\notes\current.md", "# Current");
+      expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
+      expect(openDocumentInNewWindow).toHaveBeenCalledWith(null);
       expect(openDocs()).toHaveLength(1);
+      expect(openDocs()[0].id).toBe("document-2");
+      expect(writeFileMock).not.toHaveBeenCalled();
     });
 
     function seedRecentInAnotherProject(isDirty: boolean) {
@@ -922,10 +937,7 @@ describe("App", () => {
       });
     }
 
-    const documentsAcrossProjects = () =>
-      useDocumentStore.getState().projects.flatMap((project) => project.documents.map((document) => document.id));
-
-    it("replaces the current document when a recent from another project is opened", async () => {
+    it("opens a recent from another project in its own window instead of replacing the current one", async () => {
       const user = userEvent.setup();
       startWithOneDocument(false);
       seedRecentInAnotherProject(false);
@@ -933,36 +945,35 @@ describe("App", () => {
       render(<App />);
       await user.click(screen.getByRole("button", { name: "recent project-b/document-9" }));
 
-      expect(useDocumentStore.getState().activeDocumentId).toBe("document-9");
-      expect(documentsAcrossProjects()).toEqual(["document-9"]);
+      await waitFor(() => expect(openDocumentInNewWindow).toHaveBeenCalledWith("/other/elsewhere.md"));
+      expect(useDocumentStore.getState().activeDocumentId).toBe("document-2");
     });
 
-    it("asks before a recent from another project replaces an unsaved document", async () => {
+    it("opens a recent from another project in its own window without prompting about unsaved edits", async () => {
       const user = userEvent.setup();
       startWithOneDocument(true);
       seedRecentInAnotherProject(true);
 
       render(<App />);
       await user.click(screen.getByRole("button", { name: "recent project-b/document-9" }));
-      expect(screen.getByRole("alertdialog", { name: "Save changes before replacing?" })).toBeInTheDocument();
-      await user.click(screen.getByRole("button", { name: "Cancel" }));
 
+      await waitFor(() => expect(openDocumentInNewWindow).toHaveBeenCalledWith("/other/elsewhere.md"));
+      expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
       expect(useDocumentStore.getState().activeDocumentId).toBe("document-2");
-      expect(documentsAcrossProjects()).toEqual(["document-2", "document-9"]);
     });
 
-    it("keeps the document when Save is cancelled in the save dialog", async () => {
+    it("opens a new document in its own window without saving unsaved edits", async () => {
       const user = userEvent.setup();
       startWithOneDocument(true);
       useDocumentStore.setState({ filePath: null, openDocuments: [{ id: "document-2", content: "# Current", filePath: null, isDirty: true }] });
-      saveMock.mockResolvedValue(null);
 
       render(<App />);
       await user.click(screen.getByRole("button", { name: "new-from-menu" }));
-      await user.click(screen.getByRole("button", { name: "Save" }));
 
-      await waitFor(() => expect(saveMock).toHaveBeenCalled());
+      expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
+      expect(openDocumentInNewWindow).toHaveBeenCalledWith(null);
       expect(openDocs()[0].id).toBe("document-2");
+      expect(saveMock).not.toHaveBeenCalled();
     });
   });
 

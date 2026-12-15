@@ -74,6 +74,7 @@ const desktopWindow = {
   isMaximized: vi.fn(async () => false),
   showSnapLayouts: vi.fn(async () => {}),
   onResized: vi.fn(async () => () => {}),
+  openWindow: vi.fn(async () => {}),
 };
 
 describe("TopBar", () => {

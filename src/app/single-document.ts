@@ -1,4 +1,5 @@
 import { toast } from "sonner";
+import { getWindowAdapter } from "@/platform/window";
 import { useDocumentStore } from "../store/document";
 import { useSettingsStore } from "../features/settings/settings-store";
 
@@ -31,6 +32,18 @@ export function replacingCurrentDocument(open: () => void): void {
   selectProject(previousProjectId);
   closeDocument(previousId);
   selectProject(activeProjectId);
+}
+
+/**
+ * Opens a document in its own window instead of as a tab in the current one.
+ * Used when single-document mode is on: each document gets a separate window.
+ * `filePath` is passed as a URL query parameter so the new window can read and open it.
+ * Pass `null` for an untitled document.
+ */
+export async function openDocumentInNewWindow(filePath: string | null): Promise<void> {
+  const adapter = getWindowAdapter();
+  const url = filePath ? `/?file=${encodeURIComponent(filePath)}` : "/";
+  await adapter.openWindow(url);
 }
 
 /**

@@ -46,4 +46,10 @@ export const desktopWindowAdapter: WindowAdapter = {
   async onResized(listener) {
     return (await currentWindow()).onResized(() => listener());
   },
+
+  async openWindow(url) {
+    const { WebviewWindow } = await import("@tauri-apps/api/webviewWindow");
+    const label = `doc-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+    new WebviewWindow(label, { url });
+  },
 };

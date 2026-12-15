@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Plus, RotateCcw, Save, Trash2, X } from "lucide-react";
+import { IconPlus, IconRotate, IconArchive, IconTrash, IconX } from "@tabler/icons-react"
 import type { Snippet } from "../../features/settings/settings-schema";
 import { useSettingsStore } from "../../features/settings/settings-store";
 import { Button } from "@/components/ui/button";
@@ -86,7 +86,7 @@ export function SnippetsDialog({ open, onOpenChange }: SnippetsDialogProps) {
     }}>
       <DialogTrigger asChild>
         <Button variant="outline" size="sm">
-          <Plus aria-hidden="true" />
+          <IconPlus aria-hidden="true" />
           Snippets
         </Button>
       </DialogTrigger>
@@ -130,7 +130,7 @@ export function SnippetsDialog({ open, onOpenChange }: SnippetsDialogProps) {
                         onClick={() => startEdit(snippet)}
                         aria-label={`Edit snippet ${snippet.label}`}
                       >
-                        <RotateCcw aria-hidden="true" />
+                        <IconRotate aria-hidden="true" />
                       </Button>
                       <Button
                         type="button"
@@ -139,7 +139,7 @@ export function SnippetsDialog({ open, onOpenChange }: SnippetsDialogProps) {
                         onClick={() => remove(snippet.id)}
                         aria-label={`Delete snippet ${snippet.label}`}
                       >
-                        <Trash2 aria-hidden="true" />
+                        <IconTrash aria-hidden="true" />
                       </Button>
                     </div>
                   </div>
@@ -149,7 +149,7 @@ export function SnippetsDialog({ open, onOpenChange }: SnippetsDialogProps) {
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={startAdd}>
-              <Plus aria-hidden="true" />
+              <IconPlus aria-hidden="true" />
               Add snippet
             </Button>
           </DialogFooter>
@@ -193,11 +193,11 @@ export function SnippetsDialog({ open, onOpenChange }: SnippetsDialogProps) {
           </Field>
           <DialogFooter>
             <Button type="button" variant="ghost" onClick={() => setMode("list")}>
-              <X aria-hidden="true" />
+              <IconX aria-hidden="true" />
               Cancel
             </Button>
             <Button onClick={save}>
-              <Save aria-hidden="true" />
+              <IconArchive aria-hidden="true" />
               {editing ? "Save" : "Add"}
             </Button>
           </DialogFooter>

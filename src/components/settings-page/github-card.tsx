@@ -1,4 +1,4 @@
-import { Star } from "lucide-react";
+import { IconStar } from "@tabler/icons-react"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { ExternalLinkButton } from "../external-link";
 import { GithubMark } from "../github-mark";
@@ -21,7 +21,7 @@ export function GithubCard() {
       </CardHeader>
       <CardContent className="flex flex-wrap gap-2 px-4">
         <ExternalLinkButton href={GITHUB_REPO_URL} variant="default">
-          <Star aria-hidden="true" />
+          <IconStar aria-hidden="true" />
           Star on GitHub
         </ExternalLinkButton>
         <ExternalLinkButton href={GITHUB_RELEASES_URL}>Releases</ExternalLinkButton>

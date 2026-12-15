@@ -1,8 +1,7 @@
-import katex from "katex";
-import mermaid from "mermaid";
-
 const MATH_BLOCK = /<div class="math block"(?:[^>]*)>([\s\S]*?)<\/div>/g;
 const MATH_INLINE = /<span class="math inline"(?:[^>]*)>([\s\S]*?)<\/span>/g;
+const HAS_BLOCK_MATH = /<div class="math block"/;
+const HAS_INLINE_MATH = /<span class="math inline"/;
 
 const CALLOUT_START = /^\[!(\w+)\]([^\n]*)/;
 
@@ -18,9 +17,12 @@ const CALLOUT_START = /^\[!(\w+)\]([^\n]*)/;
  * - Mermaid: `pre > code.language-mermaid` blocks are converted to
  *   `<div class="mermaid">` containers so `initMermaid(container)` can render
  *   them after the HTML is inserted into the DOM.
+ *
+ * KaTeX and mermaid are heavy libraries, so they are loaded dynamically to avoid
+ * bloating the main bundle for documents that don't use math or diagrams.
  */
-export function postProcessMarkdownExtensions(html: string): string {
-  html = renderMath(html);
+export async function postProcessMarkdownExtensions(html: string): Promise<string> {
+  html = await renderMath(html);
   html = renderCallouts(html);
   html = renderFootnotes(html);
   html = convertMermaidBlocks(html);
@@ -28,10 +30,19 @@ export function postProcessMarkdownExtensions(html: string): string {
 }
 
 /** Converts KaTeX-marked spans/divs into rendered math. */
-function renderMath(html: string): string {
+async function renderMath(html: string): Promise<string> {
+  HAS_BLOCK_MATH.lastIndex = 0;
+  HAS_INLINE_MATH.lastIndex = 0;
+  if (!HAS_BLOCK_MATH.test(html) && !HAS_INLINE_MATH.test(html)) return html;
+  const { default: katex } = await import("katex");
+
+  // Reset lastIndex on the global regexes before replace, since test() mutated it.
+  MATH_BLOCK.lastIndex = 0;
+  MATH_INLINE.lastIndex = 0;
+
   html = html.replace(MATH_BLOCK, (_match, latex) => {
     try {
-      return `<div class="math block">${katexToHtml(latex, true)}</div>`;
+      return `<div class="math block">${katexToHtml(katex, latex, true)}</div>`;
     } catch {
       return `<div class="math block math-error" title="Invalid KaTeX">${escapeHtml(latex)}</div>`;
     }
@@ -39,7 +50,7 @@ function renderMath(html: string): string {
 
   html = html.replace(MATH_INLINE, (_match, latex) => {
     try {
-      return `<span class="math inline">${katexToHtml(latex, false)}</span>`;
+      return `<span class="math inline">${katexToHtml(katex, latex, false)}</span>`;
     } catch {
       return `<span class="math inline math-error" title="Invalid KaTeX">${escapeHtml(latex)}</span>`;
     }
@@ -48,7 +59,11 @@ function renderMath(html: string): string {
   return html;
 }
 
-function katexToHtml(latex: string, displayMode: boolean): string {
+function katexToHtml(
+  katex: { renderToString: (tex: string, options?: any) => string },
+  latex: string,
+  displayMode: boolean,
+): string {
   return katex.renderToString(latex, {
     displayMode,
     throwOnError: false,
@@ -134,6 +149,7 @@ function renderFootnotes(html: string): string {
 export async function initMermaid(container: HTMLElement): Promise<void> {
   const blocks = container.querySelectorAll(".mermaid") as unknown as NodeListOf<HTMLElement>;
   if (blocks.length === 0) return;
+  const mermaid = (await import("mermaid")).default;
   await mermaid.init({ startOnLoad: false }, blocks);
 }
 

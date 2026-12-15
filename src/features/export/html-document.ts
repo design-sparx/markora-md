@@ -11,7 +11,7 @@ import { exportCss } from "./export-styles";
  */
 export async function renderExportBody(markdown: string, adapter: MarkdownAdapter): Promise<string> {
   const rendered = await adapter.render(markdown, { documentPath: null });
-  const extended = postProcessMarkdownExtensions(rendered);
+  const extended = await postProcessMarkdownExtensions(rendered);
   return DOMPurify.sanitize(highlightCodeBlocks(extended));
 }
 

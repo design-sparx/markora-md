@@ -2,8 +2,8 @@ import { describe, expect, it } from "vitest";
 import { postProcessMarkdownExtensions } from "./markdown-extensions";
 
 describe("postProcessMarkdownExtensions", () => {
-  it("renders inline math with KaTeX", () => {
-    const html = postProcessMarkdownExtensions(
+  it("renders inline math with KaTeX", async () => {
+    const html = await postProcessMarkdownExtensions(
       "p <span class=\"math inline\">E=mc^2</span> q",
     );
 
@@ -12,8 +12,8 @@ describe("postProcessMarkdownExtensions", () => {
     expect(html).not.toContain("E=mc^2"); // replaced by KaTeX output
   });
 
-  it("renders block math with KaTeX", () => {
-    const html = postProcessMarkdownExtensions(
+  it("renders block math with KaTeX", async () => {
+    const html = await postProcessMarkdownExtensions(
       "<div class=\"math block\">E=mc^2</div>",
     );
 
@@ -21,8 +21,8 @@ describe("postProcessMarkdownExtensions", () => {
     expect(html).toContain("mord");
   });
 
-  it("renders callouts with title and type", () => {
-    const html = postProcessMarkdownExtensions(
+  it("renders callouts with title and type", async () => {
+    const html = await postProcessMarkdownExtensions(
       "<blockquote><p>[!NOTE] Remember this</p><p>content</p></blockquote>",
     );
 
@@ -33,8 +33,8 @@ describe("postProcessMarkdownExtensions", () => {
     expect(html).not.toContain("[!NOTE]");
   });
 
-  it("renders callouts without a title", () => {
-    const html = postProcessMarkdownExtensions(
+  it("renders callouts without a title", async () => {
+    const html = await postProcessMarkdownExtensions(
       "<blockquote><p>[!WARNING]</p><p>content</p></blockquote>",
     );
 
@@ -43,8 +43,8 @@ describe("postProcessMarkdownExtensions", () => {
     expect(html).not.toContain("[!WARNING]");
   });
 
-  it("renders footnote references linked to definitions", () => {
-    const html = postProcessMarkdownExtensions(
+  it("renders footnote references linked to definitions", async () => {
+    const html = await postProcessMarkdownExtensions(
       'text <a class="footnote-ref" href="#fn-1">[^1]</a>' +
         '<div class="footnote-def" id="fn-1">footnote here</div>',
     );
@@ -54,8 +54,8 @@ describe("postProcessMarkdownExtensions", () => {
     expect(html).toContain('id="fn-1"');
   });
 
-  it("converts mermaid fenced blocks to mermaid containers", () => {
-    const html = postProcessMarkdownExtensions(
+  it("converts mermaid fenced blocks to mermaid containers", async () => {
+    const html = await postProcessMarkdownExtensions(
       "<pre><code class=\"language-mermaid\">graph TD\n  A-->B</code></pre>",
     );
 

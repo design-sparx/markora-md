@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Minus, Plus } from "lucide-react";
+import { IconMinus, IconPlus } from "@tabler/icons-react"
 import { COLOR_SCHEMES } from "../../features/settings/color-schemes";
 import {
   EDITOR_FONT_SIZES,
@@ -85,7 +85,7 @@ export function FontSizeStepper({ value, onChange }: { value: number; onChange: 
           disabled={smaller === undefined}
           onClick={() => smaller !== undefined && onChange(smaller)}
         >
-          <Minus aria-hidden="true" />
+          <IconMinus aria-hidden="true" />
         </Button>
         <ButtonGroupText aria-live="polite" className="min-w-16 justify-center font-normal tabular-nums">
           {value} px
@@ -98,7 +98,7 @@ export function FontSizeStepper({ value, onChange }: { value: number; onChange: 
           disabled={larger === undefined}
           onClick={() => larger !== undefined && onChange(larger)}
         >
-          <Plus aria-hidden="true" />
+          <IconPlus aria-hidden="true" />
         </Button>
       </ButtonGroup>
     </div>

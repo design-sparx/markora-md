@@ -1,4 +1,4 @@
-import { ArrowLeft } from "lucide-react";
+import { IconArrowLeft } from "@tabler/icons-react"
 import { Button } from "@/components/ui/button";
 import { SETTING_SECTIONS, type SettingSection } from "./settings-catalog";
 import { SECTION_ICONS } from "./settings-navigation";
@@ -36,7 +36,7 @@ export function SettingsSidebar({ activeSection, showJumpList, onClose, onJump }
 
       <div className="md:mt-auto">
         <Button variant="outline" onClick={onClose}>
-          <ArrowLeft data-testid="settings-back-icon" aria-hidden="true" />
+          <IconArrowLeft data-testid="settings-back-icon" aria-hidden="true" />
           Back to editor
         </Button>
       </div>

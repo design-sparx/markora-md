@@ -1,4 +1,4 @@
-import { Ellipsis, Plus, X } from "lucide-react";
+import { IconDots, IconPlus, IconX } from "@tabler/icons-react"
 import { useRef, type KeyboardEvent } from "react";
 import { Button } from "@/components/ui/button";
 import {
@@ -124,7 +124,7 @@ export function TabStrip({
                       isActive && "opacity-100",
                     )}
                   >
-                    <X aria-hidden="true" />
+                    <IconX aria-hidden="true" />
                   </Button>
                 </div>
               </ContextMenuTrigger>
@@ -140,7 +140,7 @@ export function TabStrip({
       <Tooltip>
         <TooltipTrigger asChild>
           <Button type="button" variant="ghost" size="icon-sm" aria-label="New tab" className="tab-strip__new-tab" onClick={onNewTab}>
-            <Plus aria-hidden="true" />
+            <IconPlus aria-hidden="true" />
           </Button>
         </TooltipTrigger>
         <TooltipContent>New tab</TooltipContent>
@@ -149,7 +149,7 @@ export function TabStrip({
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <Button type="button" variant="ghost" size="icon-sm" aria-label="Tab actions" className="tab-strip__actions">
-            <Ellipsis aria-hidden="true" />
+            <IconDots aria-hidden="true" />
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="w-48">

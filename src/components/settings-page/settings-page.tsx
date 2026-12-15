@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Search } from "lucide-react";
+import { IconSearch } from "@tabler/icons-react"
 import type {
   AppearanceSettings,
   EditorSettings,
@@ -201,7 +201,7 @@ export function SettingsPage({
                   }}
                 />
                 <InputGroupAddon>
-                  <Search aria-hidden="true" />
+                  <IconSearch aria-hidden="true" />
                 </InputGroupAddon>
                 <InputGroupAddon align="inline-end">
                   <Kbd>/</Kbd>

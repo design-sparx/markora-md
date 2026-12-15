@@ -1,4 +1,4 @@
-import { FilePlus2, FolderOpen } from "lucide-react";
+import { IconFilePlus, IconFolderOpen } from "@tabler/icons-react"
 import { Button } from "@/components/ui/button";
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
 import { getModifierLabel } from "../../../features/shortcuts/modifier-label";
@@ -28,7 +28,7 @@ export function EmptyWorkspaceState({
         />
         <EmptyHeader className="relative max-w-md">
           <EmptyMedia className="mb-4 size-16 rounded-2xl bg-linear-to-br from-brand-from to-brand-to text-primary-foreground shadow-lg">
-            <FilePlus2 className="size-7" aria-hidden="true" />
+            <IconFilePlus className="size-7" aria-hidden="true" />
           </EmptyMedia>
           <EmptyTitle role="heading" aria-level={1} className="text-3xl font-semibold text-foreground">
             No document open
@@ -40,10 +40,10 @@ export function EmptyWorkspaceState({
         <EmptyContent className="relative max-w-none gap-6">
           <div className="flex flex-col items-center gap-3 sm:flex-row">
             <Button size="lg" onClick={onNewDocument}>
-              <FilePlus2 aria-hidden="true" /> New document
+              <IconFilePlus aria-hidden="true" /> New document
             </Button>
             <Button size="lg" variant="outline" onClick={onOpenFile}>
-              <FolderOpen aria-hidden="true" /> {openFileLabel}
+              <IconFolderOpen aria-hidden="true" /> {openFileLabel}
             </Button>
           </div>
           <p className="flex flex-wrap items-center justify-center gap-2 text-xs text-muted-foreground">

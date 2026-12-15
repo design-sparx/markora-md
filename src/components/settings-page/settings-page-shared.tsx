@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Eye, FolderOpen, Palette, PenSquare } from "lucide-react";
+import { IconEye, IconFolderOpen, IconPalette, IconEdit } from "@tabler/icons-react"
 import { Button } from "@/components/ui/button";
 import { Field, FieldContent, FieldDescription, FieldGroup, FieldLabel, FieldTitle } from "@/components/ui/field";
 import { cn } from "@/lib/utils";
@@ -13,11 +13,11 @@ export function getSystemThemeMode() {
   return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
 }
 
-const NAVIGATION_ICONS: Record<SettingsNavigationIcon, typeof Palette> = {
-  palette: Palette,
-  "pen-square": PenSquare,
-  eye: Eye,
-  "folder-open": FolderOpen,
+const NAVIGATION_ICONS: Record<SettingsNavigationIcon, typeof IconPalette> = {
+  palette: IconPalette,
+  "pen-square": IconEdit,
+  eye: IconEye,
+  "folder-open": IconFolderOpen,
 };
 
 export function SidebarButton({

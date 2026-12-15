@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ChevronRight, CircleAlert } from "lucide-react";
+import { IconChevronRight, IconAlertCircle } from "@tabler/icons-react"
 import { useSettingsStore } from "../../features/settings/settings-store";
 import { SAVE_BEFORE_RESTART, useUpdateStore } from "../../features/updates/update-store";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -102,7 +102,7 @@ export function UpdatesCard({ version, hasUnsavedChanges, onChangeUpdates }: Upd
               {update.notes.trim() ? (
                 <Collapsible className="group/notes flex flex-col gap-2">
                   <CollapsibleTrigger className="flex w-fit items-center gap-1 text-muted-foreground hover:text-foreground">
-                    <ChevronRight aria-hidden="true" className="size-4 transition-transform group-data-[state=open]/notes:rotate-90" />
+                    <IconChevronRight aria-hidden="true" className="size-4 transition-transform group-data-[state=open]/notes:rotate-90" />
                     What's new
                   </CollapsibleTrigger>
                   <CollapsibleContent>
@@ -131,7 +131,7 @@ export function UpdatesCard({ version, hasUnsavedChanges, onChangeUpdates }: Upd
 
           {errorMessage ? (
             <Alert variant="destructive">
-              <CircleAlert aria-hidden="true" />
+              <IconAlertCircle aria-hidden="true" />
               <AlertTitle>Couldn't update</AlertTitle>
               <AlertDescription>{errorMessage}</AlertDescription>
             </Alert>

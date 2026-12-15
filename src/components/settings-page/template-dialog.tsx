@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { RotateCcw, Save } from "lucide-react";
+import { IconRotate, IconDownload } from "@tabler/icons-react"
 import { defaultNewDocumentTemplate } from "../../features/settings/settings-schema";
 import { Button } from "@/components/ui/button";
 import {
@@ -52,7 +52,7 @@ export function TemplateDialog({ template, onSave }: TemplateDialogProps) {
         </Field>
         <DialogFooter>
           <Button variant="ghost" onClick={() => setDraft(defaultNewDocumentTemplate)}>
-            <RotateCcw aria-hidden="true" />
+            <IconRotate aria-hidden="true" />
             Reset template
           </Button>
           <Button variant="outline" onClick={() => setOpen(false)}>
@@ -64,7 +64,7 @@ export function TemplateDialog({ template, onSave }: TemplateDialogProps) {
               setOpen(false);
             }}
           >
-            <Save aria-hidden="true" />
+            <IconDownload aria-hidden="true" />
             Save template
           </Button>
         </DialogFooter>

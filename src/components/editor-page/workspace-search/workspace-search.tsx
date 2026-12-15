@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { CaseSensitive, Regex, WholeWord, X } from "lucide-react";
+import { IconTypography, IconSquare, IconRegex, IconX } from "@tabler/icons-react"
 import { Button } from "@/components/ui/button";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group";
 import { Toggle } from "@/components/ui/toggle";
@@ -164,7 +164,7 @@ export function WorkspaceSearch({ onClose }: WorkspaceSearchProps) {
     >
       <div className="flex items-center gap-2 shrink-0">
         <Button type="button" variant="ghost" size="icon-sm" aria-label="Close workspace search" onClick={onClose}>
-          <X aria-hidden="true" />
+          <IconX aria-hidden="true" />
         </Button>
         <h2 className="text-base font-semibold">Workspace search</h2>
       </div>
@@ -183,19 +183,19 @@ export function WorkspaceSearch({ onClose }: WorkspaceSearchProps) {
             />
             <InputGroupAddon align="inline-end" className="gap-0.5">
               {optionToggle("Match case", options.caseSensitive, (caseSensitive) => update({ caseSensitive }), (
-                <CaseSensitive aria-hidden="true" />
+                <IconTypography aria-hidden="true" />
               ))}
               {optionToggle("Match whole word", options.wholeWord, (wholeWord) => update({ wholeWord }), (
-                <WholeWord aria-hidden="true" />
+                <IconSquare aria-hidden="true" />
               ))}
               {optionToggle("Use regular expression", options.regexp, (regexp) => update({ regexp }), (
-                <Regex aria-hidden="true" />
+                <IconRegex aria-hidden="true" />
               ))}
             </InputGroupAddon>
           </InputGroup>
-          <Button type="button" variant="ghost" size="icon-sm" aria-label="Close workspace search" onClick={onClose}>
-            <X aria-hidden="true" />
-          </Button>
+        <Button type="button" variant="ghost" size="icon-sm" aria-label="Close workspace search" onClick={onClose}>
+          <IconX aria-hidden="true" />
+        </Button>
         </div>
 
         <div className="text-xs text-muted-foreground shrink-0">
@@ -286,10 +286,10 @@ export function WorkspaceSearch({ onClose }: WorkspaceSearchProps) {
         >
           Replace
         </Button>
-        <Button type="button" variant="ghost" size="icon-sm" aria-label="Close workspace search" onClick={onClose}>
-          <X aria-hidden="true" />
-        </Button>
-      </div>
+          <Button type="button" variant="ghost" size="icon-sm" aria-label="Close workspace search" onClick={onClose}>
+            <IconX aria-hidden="true" />
+          </Button>
+        </div>
     </div>
   );
 

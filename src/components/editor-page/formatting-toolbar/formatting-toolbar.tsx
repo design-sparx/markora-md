@@ -1,21 +1,21 @@
 import {
-  Bold,
-  Heading1,
-  Image as ImageIcon,
-  Italic,
-  Link2,
-  List,
-  ListOrdered,
-  ListTodo,
-  Quote,
-  SquareCode,
-  Strikethrough,
-  Table2,
-  type LucideIcon,
-} from "lucide-react";
+  IconBold,
+  IconCheckbox,
+  IconHeading,
+  IconImageInPicture,
+  IconItalic,
+  IconLink,
+  IconList,
+  IconNumber,
+  IconQuote,
+  IconCode,
+  IconStrikethrough,
+  IconTable,
+} from "@tabler/icons-react";
 import { Fragment } from "react";
 import { Toolbar, ToolbarButton, ToolbarSeparator } from "@/components/ui/toolbar";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import type { Icon } from "@/components/ui/icon";
 
 interface FormattingToolbarProps {
   onHeading: () => void;
@@ -35,7 +35,7 @@ interface FormattingToolbarProps {
 
 interface ToolbarAction {
   label: string;
-  icon: LucideIcon;
+  icon: Icon;
   run: () => void;
 }
 
@@ -56,23 +56,23 @@ export function FormattingToolbar({
 }: FormattingToolbarProps) {
   // Grouped by what they do to the text: structure, emphasis, lists, then blocks and media.
   const groups: ToolbarAction[][] = [
-    [{ label: "Heading", icon: Heading1, run: onHeading }],
+    [{ label: "Heading", icon: IconHeading, run: onHeading }],
     [
-      { label: "Bold", icon: Bold, run: onBold },
-      { label: "Italic", icon: Italic, run: onItalic },
-      { label: "Strikethrough", icon: Strikethrough, run: onStrike },
+      { label: "Bold", icon: IconBold, run: onBold },
+      { label: "Italic", icon: IconItalic, run: onItalic },
+      { label: "Strikethrough", icon: IconStrikethrough, run: onStrike },
     ],
     [
-      { label: "Bullet list", icon: List, run: onBulletList },
-      { label: "Numbered list", icon: ListOrdered, run: onOrderedList },
-      { label: "Task list", icon: ListTodo, run: onTaskList },
+      { label: "Bullet list", icon: IconList, run: onBulletList },
+      { label: "Numbered list", icon: IconNumber, run: onOrderedList },
+      { label: "Task list", icon: IconCheckbox, run: onTaskList },
     ],
     [
-      { label: "Quote", icon: Quote, run: onQuote },
-      { label: "Code block", icon: SquareCode, run: onCodeBlock },
-      { label: "Link", icon: Link2, run: onLink },
-      { label: "Table", icon: Table2, run: onTable },
-      { label: "Image", icon: ImageIcon, run: onImage },
+      { label: "Quote", icon: IconQuote, run: onQuote },
+      { label: "Code block", icon: IconCode, run: onCodeBlock },
+      { label: "Link", icon: IconLink, run: onLink },
+      { label: "Table", icon: IconTable, run: onTable },
+      { label: "Image", icon: IconImageInPicture, run: onImage },
     ],
   ];
 

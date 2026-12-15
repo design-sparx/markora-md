@@ -1,4 +1,4 @@
-import { X } from "lucide-react";
+import { IconX } from "@tabler/icons-react"
 import type { TooltipRenderProps } from "react-joyride";
 import { Button } from "@/components/ui/button";
 
@@ -32,7 +32,7 @@ export function TourTooltip({
           aria-label="Close tour"
           className="-mr-2 -mt-1"
         >
-          <X aria-hidden="true" />
+          <IconX aria-hidden="true" />
         </Button>
       </div>
       <div className="mt-1 text-sm text-muted-foreground">{step.content}</div>

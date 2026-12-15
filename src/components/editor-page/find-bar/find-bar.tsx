@@ -1,4 +1,4 @@
-import { ArrowDown, ArrowUp, CaseSensitive, ChevronRight, Regex, WholeWord, X } from "lucide-react";
+import { IconArrowDown, IconArrowUp, IconChevronRight, IconRegex, IconSquare, IconTypography, IconX } from "@tabler/icons-react"
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import type { EditorView } from "@codemirror/view";
 import { Button } from "@/components/ui/button";
@@ -177,7 +177,7 @@ export function FindBar({ view, initialMode, initialSearch = "", version, onClos
             onClick={() => setShowReplace((current) => !current)}
             className="mt-1 shrink-0"
           >
-            <ChevronRight aria-hidden="true" className={cn("transition-transform", showReplace && "rotate-90")} />
+            <IconChevronRight aria-hidden="true" className={cn("transition-transform", showReplace && "rotate-90")} />
           </Button>
         </TooltipTrigger>
         <TooltipContent>{showReplace ? "Hide replace" : "Show replace"}</TooltipContent>
@@ -208,16 +208,16 @@ export function FindBar({ view, initialMode, initialSearch = "", version, onClos
               >
                 {status}
               </InputGroupText>
-              {optionToggle("Match case", options.caseSensitive, (caseSensitive) => update({ caseSensitive }), <CaseSensitive aria-hidden="true" />)}
-              {optionToggle("Match whole word", options.wholeWord, (wholeWord) => update({ wholeWord }), <WholeWord aria-hidden="true" />)}
-              {optionToggle("Use regular expression", options.regexp, (regexp) => update({ regexp }), <Regex aria-hidden="true" />)}
+              {optionToggle("Match case", options.caseSensitive, (caseSensitive) => update({ caseSensitive }), <IconTypography aria-hidden="true" />)}
+              {optionToggle("Match whole word", options.wholeWord, (wholeWord) => update({ wholeWord }), <IconSquare aria-hidden="true" />)}
+              {optionToggle("Use regular expression", options.regexp, (regexp) => update({ regexp }), <IconRegex aria-hidden="true" />)}
             </InputGroupAddon>
           </InputGroup>
           <Button type="button" variant="ghost" size="icon-xs" aria-label="Previous match" disabled={summary.total === 0} onClick={() => run(goToPreviousMatch)}>
-            <ArrowUp aria-hidden="true" />
+            <IconArrowUp aria-hidden="true" />
           </Button>
           <Button type="button" variant="ghost" size="icon-xs" aria-label="Next match" disabled={summary.total === 0} onClick={() => run(goToNextMatch)}>
-            <ArrowDown aria-hidden="true" />
+            <IconArrowDown aria-hidden="true" />
           </Button>
         </div>
 
@@ -250,9 +250,9 @@ export function FindBar({ view, initialMode, initialSearch = "", version, onClos
         ) : null}
       </div>
 
-      <Button type="button" variant="ghost" size="icon-xs" aria-label="Close find" onClick={onClose} className="shrink-0">
-        <X aria-hidden="true" />
-      </Button>
+        <Button type="button" variant="ghost" size="icon-xs" aria-label="Close find" onClick={onClose} className="shrink-0">
+          <IconX aria-hidden="true" />
+        </Button>
     </div>
   );
 }

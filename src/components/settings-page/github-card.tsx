@@ -1,7 +1,6 @@
-import { Star } from "lucide-react";
+import { IconStar, IconBrandGithub } from "@tabler/icons-react"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { ExternalLinkButton } from "../external-link";
-import { GithubMark } from "../github-mark";
 import {
   GITHUB_FEEDBACK_URL,
   GITHUB_RELEASES_URL,
@@ -14,14 +13,14 @@ export function GithubCard() {
     <Card id="settings-github" role="region" aria-label="Markora on GitHub" className="mt-10 gap-4 py-4 text-sm">
       <CardHeader className="px-4">
         <CardTitle role="heading" aria-level={3} className="flex items-center gap-2">
-          <GithubMark className="size-4" />
+          <IconBrandGithub className="size-4" />
           Markora on GitHub
         </CardTitle>
         <CardDescription>Free and open source. A star helps other writers find it.</CardDescription>
       </CardHeader>
       <CardContent className="flex flex-wrap gap-2 px-4">
         <ExternalLinkButton href={GITHUB_REPO_URL} variant="default">
-          <Star aria-hidden="true" />
+          <IconStar aria-hidden="true" />
           Star on GitHub
         </ExternalLinkButton>
         <ExternalLinkButton href={GITHUB_RELEASES_URL}>Releases</ExternalLinkButton>

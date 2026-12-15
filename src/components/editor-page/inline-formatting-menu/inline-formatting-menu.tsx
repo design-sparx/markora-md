@@ -1,5 +1,6 @@
-import { Bold, Heading1, Italic, Link2, List, Quote, SquareCode, type LucideIcon } from "lucide-react";
+import { IconBold, IconHeading, IconItalic, IconLink, IconList, IconQuote, IconCode } from "@tabler/icons-react";
 import { Toolbar, ToolbarButton } from "@/components/ui/toolbar";
+import type { Icon } from "@/components/ui/icon";
 import type { MarkdownToolbarAction } from "../../../features/editor/markdown-toolbar-actions";
 import { FloatingPanel } from "../floating-panel";
 
@@ -11,14 +12,14 @@ interface InlineFormattingMenuProps {
   onSelect: (action: MarkdownToolbarAction) => void;
 }
 
-const actions: Array<{ label: string; action: MarkdownToolbarAction; icon: LucideIcon }> = [
-  { label: "Bold", action: "bold", icon: Bold },
-  { label: "Italic", action: "italic", icon: Italic },
-  { label: "Link", action: "link", icon: Link2 },
-  { label: "Heading", action: "heading", icon: Heading1 },
-  { label: "Bullet list", action: "bulletList", icon: List },
-  { label: "Quote", action: "quote", icon: Quote },
-  { label: "Code block", action: "codeBlock", icon: SquareCode },
+const actions: Array<{ label: string; action: MarkdownToolbarAction; icon: Icon }> = [
+  { label: "Bold", action: "bold", icon: IconBold },
+  { label: "Italic", action: "italic", icon: IconItalic },
+  { label: "Link", action: "link", icon: IconLink },
+  { label: "Heading", action: "heading", icon: IconHeading },
+  { label: "Bullet list", action: "bulletList", icon: IconList },
+  { label: "Quote", action: "quote", icon: IconQuote },
+  { label: "Code block", action: "codeBlock", icon: IconCode },
 ];
 
 export function InlineFormattingMenu({ position, onSelect }: InlineFormattingMenuProps) {

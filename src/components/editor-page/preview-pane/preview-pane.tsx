@@ -13,6 +13,10 @@ import { CONTENT_WIDTH_MEASURE } from "../../../features/preview/content-width";
 const ALLOWED_URI_REGEXP =
   /^(?:(?:(?:f|ht)tps?|mailto|tel|callto|sms|cid|xmpp|matrix|asset):|[^a-z]|[a-z+.-]+(?:[^a-z+.\-:]|$))/i;
 
+// How long to wait after the last content change before re-rendering the preview. Typing stays
+// responsive because the whole document is not re-parsed on every keystroke; the preview updates
+// once typing pauses (issue #96).
+export const PREVIEW_RENDER_DELAY_MS = 150;
 
 function sanitize(html: string) {
   return DOMPurify.sanitize(html, { ALLOWED_URI_REGEXP });
@@ -41,15 +45,27 @@ export function PreviewPane() {
   const [html, setHtml] = useState("");
   const markdownAdapter = useMemo(() => getMarkdownAdapter(), []);
   const contentRef = useRef<HTMLDivElement>(null);
+  // Coalesces rapid content changes so the preview renders once after typing pauses instead of on
+  // every keystroke.
+  const renderTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const pendingContent = useRef(content);
   // Same object until the HTML changes: React 19 rewrites innerHTML whenever this object's
   // identity changes, even if the string is the same.
   const innerHtml = useMemo(() => ({ __html: html }), [html]);
 
   useEffect(() => {
-    markdownAdapter
-      .render(content, { documentPath })
-      .then((raw) => setHtml(sanitize(highlightCodeBlocks(raw))))
-      .catch((error) => console.error("render preview failed:", error));
+    pendingContent.current = content;
+    if (renderTimer.current) clearTimeout(renderTimer.current);
+    renderTimer.current = setTimeout(() => {
+      renderTimer.current = null;
+      markdownAdapter
+        .render(pendingContent.current, { documentPath })
+        .then((raw) => setHtml(sanitize(highlightCodeBlocks(raw))))
+        .catch((error) => console.error("render preview failed:", error));
+    }, PREVIEW_RENDER_DELAY_MS);
+    return () => {
+      if (renderTimer.current) clearTimeout(renderTimer.current);
+    };
   }, [content, documentPath, markdownAdapter]);
 
   useEffect(() => {

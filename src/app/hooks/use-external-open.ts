@@ -3,7 +3,7 @@ import { toast } from "sonner";
 import type { FileAdapter } from "../../platform/files/types";
 import { useDocumentStore } from "../../store/document";
 import { useSettingsStore } from "../../features/settings/settings-store";
-import { replacingCurrentDocument, takeFirstOnly } from "../single-document";
+import { openDocumentInNewWindow } from "../single-document";
 
 /** The file name at the end of a path, for messages. Handles both slash styles. */
 function baseName(path: string) {
@@ -15,17 +15,12 @@ function baseName(path: string) {
  * launched with ("Open with", double-click) and the ones a second launch forwards to this
  * already-running window. Each opens in its own tab and the last one is shown.
  *
- * In single-document mode the first path replaces the current document (behind `requestReplace`, the
- * unsaved-changes prompt) and a toast says how many others were skipped.
+ * In single-document mode each path opens in its own window instead of as a tab.
  *
  * `ready` holds this back until the previous session has been restored, so the opened
  * file is the one left on screen instead of being replaced by the restored active tab.
  */
-export function useExternalOpen(
-  fileAdapter: FileAdapter,
-  ready: boolean,
-  requestReplace: (action: () => void | Promise<void>) => void,
-) {
+export function useExternalOpen(fileAdapter: FileAdapter, ready: boolean) {
   const openDocument = useDocumentStore((state) => state.openDocument);
 
   useEffect(() => {
@@ -38,18 +33,15 @@ export function useExternalOpen(
       if (paths.length === 0) return;
 
       if (useSettingsStore.getState().settings.appearance.singleDocumentMode) {
-        const { first, announceSkipped } = takeFirstOnly(paths, baseName);
-        requestReplace(async () => {
+        // Each document gets its own window; the new window reads the file itself.
+        for (const path of paths) {
           try {
-            const content = await fileAdapter.readFile(first);
-            replacingCurrentDocument(() => openDocument({ content, filePath: first, isDirty: false }));
+            await openDocumentInNewWindow(path);
           } catch (error) {
-            console.error(`open ${first} failed:`, error);
-            toast.error(`Could not open ${baseName(first)}`);
-            return;
+            console.error(`open ${path} failed:`, error);
+            toast.error(`Could not open ${baseName(path)}`);
           }
-          announceSkipped();
-        });
+        }
         return;
       }
 
@@ -80,5 +72,5 @@ export function useExternalOpen(
       cancelled = true;
       unsubscribe?.();
     };
-  }, [fileAdapter, openDocument, ready, requestReplace]);
+  }, [fileAdapter, openDocument, ready]);
 }

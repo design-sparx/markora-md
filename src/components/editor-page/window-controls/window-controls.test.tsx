@@ -19,6 +19,7 @@ function fakeAdapter(overrides: Partial<WindowAdapter> = {}) {
       resized = listener;
       return () => {};
     }),
+    openWindow: vi.fn(async () => {}),
     ...overrides,
   } satisfies WindowAdapter;
   return { adapter, resize: () => resized?.() };

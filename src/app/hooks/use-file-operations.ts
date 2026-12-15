@@ -4,7 +4,7 @@ import { getDocumentExportName } from "../../features/document/document-names";
 import type { FileAdapter } from "../../platform/files/types";
 import { useSettingsStore } from "../../features/settings/settings-store";
 import { useDocumentStore } from "../../store/document";
-import { replacingCurrentDocument, takeFirstOnly } from "../single-document";
+import { openDocumentInNewWindow, replacingCurrentDocument, takeFirstOnly } from "../single-document";
 
 /**
  * Open, save, save-as and import for the active document, routed through the
@@ -33,9 +33,7 @@ export function useFileOperations(fileAdapter: FileAdapter) {
       // One document at a time: take the first file and say how many were left.
       if (useSettingsStore.getState().settings.appearance.singleDocumentMode) {
         const { first, announceSkipped } = takeFirstOnly(files, (file) => file.name);
-        replacingCurrentDocument(() =>
-          openDocument({ content: first.content, filePath: first.path, isDirty: false, handle: first.handle }),
-        );
+        void openDocumentInNewWindow(first.path);
         announceSkipped();
         return;
       }
@@ -82,8 +80,13 @@ export function useFileOperations(fileAdapter: FileAdapter) {
     try {
       const selected = await fileAdapter.pickOpenPath();
       if (selected) {
-        const text = await fileAdapter.readFile(selected);
-        replacingCurrentDocument(() => openDocument({ content: text, filePath: selected, isDirty: false }));
+        if (useSettingsStore.getState().settings.appearance.singleDocumentMode) {
+          // Each document gets its own window; the new window reads the file itself.
+          void openDocumentInNewWindow(selected);
+        } else {
+          const text = await fileAdapter.readFile(selected);
+          replacingCurrentDocument(() => openDocument({ content: text, filePath: selected, isDirty: false }));
+        }
       }
     } catch (error) {
       setFileError("Failed to open file. Please try again.");

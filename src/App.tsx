@@ -58,7 +58,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { getFileAdapter } from "./platform/files";
 import { getLinkAdapter } from "./platform/links";
 import { detectPlatform } from "./platform/runtime";
-import { replacingCurrentDocument } from "./app/single-document";
+import { replacingCurrentDocument, openDocumentInNewWindow } from "./app/single-document";
 import {
   GITHUB_DOCS_URL,
   GITHUB_RELEASES_URL,
@@ -137,16 +137,43 @@ export default function App() {
   useDocumentTitle();
   useAutosave({ save: handleAutosave, canSaveInPlace });
   const sessionRestored = useSessionRestore(fileAdapter, !isWeb);
-  useExternalOpen(fileAdapter, sessionRestored, requestReplace);
+  useExternalOpen(fileAdapter, sessionRestored);
+
+  // A window opened with ?file=<path> (single-document mode, new window) opens that document.
+  const openDocumentFromUrl = useDocumentStore((state) => state.openDocument);
+  useEffect(() => {
+    if (!isSettingsHydrated || isWeb) return;
+    const params = new URLSearchParams(window.location.search);
+    const file = params.get("file");
+    if (!file) return;
+    void (async () => {
+      try {
+        const content = await fileAdapter.readFile(file);
+        openDocumentFromUrl({ content, filePath: file, isDirty: false });
+      } catch (error) {
+        console.error(`could not open ${file} from URL:`, error);
+      }
+    })();
+  }, [fileAdapter, isSettingsHydrated, isWeb, openDocumentFromUrl]);
 
   const handleNew = useCallback(() => {
+    if (useSettingsStore.getState().settings.appearance.singleDocumentMode) {
+      void openDocumentInNewWindow(null);
+      return;
+    }
     requestReplace(() =>
       replacingCurrentDocument(() => newDocument(useSettingsStore.getState().settings.authoring.newDocumentTemplate)),
     );
   }, [newDocument, requestReplace]);
 
   // Asks first (single-document mode, unsaved edits) so the file picker never opens for an Open that gets cancelled.
-  const handleOpenGuarded = useCallback(() => requestReplace(handleOpen), [handleOpen, requestReplace]);
+  const handleOpenGuarded = useCallback(() => {
+    if (useSettingsStore.getState().settings.appearance.singleDocumentMode) {
+      void handleOpen();
+      return;
+    }
+    requestReplace(handleOpen);
+  }, [handleOpen, requestReplace]);
 
   // Focus belongs to Write in an open document; anywhere else the shortcut and the command do nothing.
   const handleToggleFocus = useCallback(() => {
@@ -232,12 +259,22 @@ export default function App() {
     void persistCurrentSettings();
   }, [persistCurrentSettings, toggleTheme, updateAppearance]);
 
-  // A recent can belong to another project, so in single-document mode it replaces the current document too.
+  // A recent can belong to another project, so in single-document mode it opens in its own window.
   const handleOpenRecent = useCallback(
     (projectId: string, documentId: string) => {
       // The document already on screen: nothing to replace, so no prompt.
-      const { activeProjectId, activeDocumentId } = useDocumentStore.getState();
+      const { activeProjectId, activeDocumentId, openDocuments, projects } = useDocumentStore.getState();
       if (projectId === activeProjectId && documentId === activeDocumentId) return;
+
+      if (useSettingsStore.getState().settings.appearance.singleDocumentMode) {
+        const document =
+          openDocuments.find((document) => document.id === documentId) ??
+          projects.find((project) => project.id === projectId)?.documents.find((document) => document.id === documentId);
+        if (document?.filePath) {
+          void openDocumentInNewWindow(document.filePath);
+        }
+        return;
+      }
 
       requestReplace(() =>
         replacingCurrentDocument(() => {

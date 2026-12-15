@@ -19,6 +19,8 @@ export interface WindowAdapter {
   onCloseRequested(listener: (event: CloseRequestedEvent) => void): Promise<() => void>;
   /** Closes the window immediately, without raising another close request. */
   destroy(): Promise<void>;
+  /** Opens a new application window at the given URL. */
+  openWindow(url: string): Promise<void>;
   isMaximized(): Promise<boolean>;
   /** Opens the Windows 11 Snap Layouts flyout, which the OS only offers on its own maximise button. */
   showSnapLayouts(): Promise<void>;

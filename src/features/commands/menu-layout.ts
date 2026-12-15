@@ -54,6 +54,7 @@ export const MENU_LAYOUT: MenuDefinition[] = [
       separator,
       command("edit.find"),
       command("edit.replace"),
+      command("edit.find-in-workspace", "Find in Workspace"),
     ],
   },
   {

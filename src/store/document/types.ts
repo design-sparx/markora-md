@@ -51,6 +51,10 @@ export interface DocumentTabActions {
   setContent: (content: string) => void;
   setFilePath: (path: string | null) => void;
   markClean: () => void;
+  /** Replaces the content of the document with `id` (in whichever project it lives) and marks it dirty. */
+  setDocumentContent: (documentId: string, content: string) => void;
+  /** Clears the dirty flag of the document with `id`, e.g. after it has been written to disk. */
+  setDocumentClean: (documentId: string) => void;
   newDocument: (content?: string) => void;
   /** Opens an unsaved Scratch note with `content` if no document is open; otherwise does nothing. */
   ensureDocumentOpen: (content?: string) => void;

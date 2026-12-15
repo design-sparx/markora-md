@@ -62,6 +62,30 @@ export const createDocumentTabSlice: StateCreator<DocumentStore, [], [], Documen
 
       return syncActiveProjectView(projects, normalized.activeProjectId, normalized.recentDocuments);
     }),
+  setDocumentContent: (documentId, content) =>
+    set((state) => {
+      const normalized = normalizeState(state);
+      const projects = normalized.projects.map((project) => ({
+        ...project,
+        documents: project.documents.map((document) =>
+          document.id === documentId ? { ...document, content, isDirty: true } : document,
+        ),
+      }));
+
+      return syncActiveProjectView(projects, normalized.activeProjectId, normalized.recentDocuments);
+    }),
+  setDocumentClean: (documentId) =>
+    set((state) => {
+      const normalized = normalizeState(state);
+      const projects = normalized.projects.map((project) => ({
+        ...project,
+        documents: project.documents.map((document) =>
+          document.id === documentId ? { ...document, isDirty: false } : document,
+        ),
+      }));
+
+      return syncActiveProjectView(projects, normalized.activeProjectId, normalized.recentDocuments);
+    }),
   newDocument: (content) =>
     set((state) => {
       const normalized = normalizeState(state);

@@ -22,6 +22,7 @@ function context(overrides: Partial<PaletteContext> = {}): PaletteContext {
       onCloseTab: vi.fn(),
       onExportHtml: vi.fn(),
       onExportPdf: vi.fn(),
+      onFindInWorkspace: vi.fn(),
       onOpenSettings: vi.fn(),
       onToggleTheme: vi.fn(),
       onToggleOutline: vi.fn(),

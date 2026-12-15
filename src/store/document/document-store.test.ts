@@ -312,3 +312,77 @@ describe("selectHasUnsavedChanges", () => {
     expect(selectHasUnsavedChanges(useDocumentStore.getState())).toBe(true);
   });
 });
+
+describe("setDocumentContent / setDocumentClean", () => {
+  const multiProjectState = {
+    openDocuments: [
+      { id: "document-1", content: "foo bar foo", filePath: "/a.md", isDirty: false },
+      { id: "document-2", content: "foo", filePath: "/b.md", isDirty: false },
+    ],
+    activeDocumentId: "document-1",
+    content: "foo bar foo",
+    filePath: "/a.md",
+    isDirty: false,
+    projects: [
+      {
+        id: "project-1",
+        name: "Project 1",
+        documents: [
+          { id: "document-1", content: "foo bar foo", filePath: "/a.md", isDirty: false },
+          { id: "document-2", content: "foo", filePath: "/b.md", isDirty: false },
+        ],
+        activeDocumentId: "document-1",
+      },
+      {
+        id: "project-2",
+        name: "Project 2",
+        documents: [{ id: "document-3", content: "baz foo", filePath: "/c.md", isDirty: false }],
+        activeDocumentId: "document-3",
+      },
+    ],
+    activeProjectId: "project-1",
+    recentDocuments: [],
+  };
+
+  beforeEach(() => {
+    useDocumentStore.setState(multiProjectState);
+  });
+
+  it("replaces the content of a document in any project and marks it dirty", () => {
+    useDocumentStore.getState().setDocumentContent("document-3", "baz qux qux");
+
+    const state = useDocumentStore.getState();
+    const document3 = state.projects.find((p) => p.id === "project-2")?.documents.find((d) => d.id === "document-3");
+    expect(document3?.content).toBe("baz qux qux");
+    expect(document3?.isDirty).toBe(true);
+
+    // The active project's active document is untouched.
+    expect(state.content).toBe("foo bar foo");
+    expect(state.activeDocumentId).toBe("document-1");
+    expect(state.isDirty).toBe(false);
+  });
+
+  it("does nothing for an unknown document id", () => {
+    useDocumentStore.getState().setDocumentContent("nope", "whatever");
+
+    const document3 = useDocumentStore
+      .getState()
+      .projects.find((p) => p.id === "project-2")
+      ?.documents.find((d) => d.id === "document-3");
+    expect(document3?.content).toBe("baz foo");
+    expect(document3?.isDirty).toBe(false);
+  });
+
+  it("clears the dirty flag of a document in any project", () => {
+    useDocumentStore.getState().setDocumentContent("document-3", "baz qux");
+    expect(useDocumentStore.getState().projects.find((p) => p.id === "project-2")?.documents[0]?.isDirty).toBe(true);
+
+    useDocumentStore.getState().setDocumentClean("document-3");
+
+    const document3 = useDocumentStore
+      .getState()
+      .projects.find((p) => p.id === "project-2")
+      ?.documents.find((d) => d.id === "document-3");
+    expect(document3?.isDirty).toBe(false);
+  });
+});

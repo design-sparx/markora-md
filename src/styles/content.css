@@ -277,3 +277,92 @@
 .preview-pane__content.prose .hljs-strong {
   font-weight: 700;
 }
+
+/*
+ * Markdown extensions (issue #97): math (KaTeX), callouts, footnotes, mermaid.
+ */
+
+/* --- Math (KaTeX) --- */
+.preview-pane__content.prose .math {
+  margin: 1.2rem 0;
+  display: block;
+  text-align: center;
+  line-height: 1;
+}
+
+.preview-pane__content.prose .math.inline {
+  display: inline;
+  margin: 0;
+  font-size: 0.95em;
+}
+
+.preview-pane__content.prose .math.block {
+  overflow-x: auto;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--muted);
+}
+
+.preview-pane__content.prose .math.math-error {
+  color: var(--destructive);
+  font-size: 0.9em;
+  font-family: var(--font-mono);
+  text-align: left;
+}
+
+/* --- Callouts --- */
+.preview-pane__content.prose blockquote.callout {
+  padding: 0;
+  border: 0;
+  border-left: 4px solid var(--primary);
+  background: color-mix(in oklab, var(--primary) 8%, transparent);
+  border-radius: var(--radius);
+  margin: 0 0 1.1rem;
+  color: var(--foreground);
+  font-style: normal;
+}
+
+.preview-pane__content.prose blockquote.callout .callout-title {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.6rem 1rem;
+  font-weight: 600;
+  font-size: 0.95rem;
+  border-bottom: 1px solid color-mix(in oklab, var(--primary) 35%, transparent);
+}
+
+.preview-pane__content.prose blockquote.callout > :not(.callout-title) {
+  padding: 0.5rem 1rem;
+}
+
+.preview-pane__content.prose blockquote.callout > :not(.callout-title):last-child {
+  padding-bottom: 0.75rem;
+}
+
+[data-color-scheme="high-contrast"] .preview-pane__content.prose blockquote.callout {
+  border-left: 4px solid var(--foreground);
+}
+
+/* --- Footnotes --- */
+.preview-pane__content.prose a.footnote-ref {
+  color: var(--syntax-link);
+  text-decoration: none;
+  font-size: 0.75em;
+  vertical-align: super;
+  position: relative;
+  top: -0.5em;
+  margin-left: 0.15em;
+}
+
+.preview-pane__content.prose a.footnote-ref:hover {
+  text-decoration: underline;
+}
+
+/* --- Mermaid --- */
+.preview-pane__content.prose .mermaid {
+  margin: 1.2rem 0;
+  text-align: center;
+}
+

@@ -5,6 +5,7 @@ import { getMarkdownAdapter } from "../../../platform/markdown";
 import { getLinkAdapter } from "../../../platform/links";
 import { classifyLink } from "../../../features/preview/preview-links";
 import { highlightCodeBlocks } from "../../../features/preview/highlight-code";
+import { postProcessMarkdownExtensions, initMermaid } from "../../../features/preview/markdown-extensions";
 import { useSettingsStore } from "../../../features/settings/settings-store";
 import { CONTENT_WIDTH_MEASURE } from "../../../features/preview/content-width";
 
@@ -60,7 +61,9 @@ export function PreviewPane() {
       renderTimer.current = null;
       markdownAdapter
         .render(pendingContent.current, { documentPath })
-        .then((raw) => setHtml(sanitize(highlightCodeBlocks(raw))))
+        .then((raw) => postProcessMarkdownExtensions(raw))
+        .then((processed) => sanitize(highlightCodeBlocks(processed)))
+        .then(setHtml)
         .catch((error) => console.error("render preview failed:", error));
     }, PREVIEW_RENDER_DELAY_MS);
     return () => {
@@ -81,6 +84,13 @@ export function PreviewPane() {
     container.addEventListener("error", handleError, true);
     return () => container.removeEventListener("error", handleError, true);
   }, []);
+
+  // Initialise mermaid diagrams once the rendered HTML is in the DOM.
+  useEffect(() => {
+    const container = contentRef.current;
+    if (!container || !html) return;
+    void initMermaid(container).catch((error) => console.error("mermaid init failed:", error));
+  }, [html]);
 
   // The preview lives inside the app window, so following a link would replace the editor.
   // Every link click is stopped; only web, mail and in-page links then do anything.
